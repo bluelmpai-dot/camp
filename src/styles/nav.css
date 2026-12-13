@@ -1,0 +1,383 @@
+/*
+ * Section navigation.
+ * ≥ 1360px: a ruled, numbered index column. 768–1359px: an icon rail (labels appear as tips).
+ * < 768px: the sidebar steps aside for a bottom tab bar of the groups.
+ */
+:root {
+  --side-nav-w: 14.5rem;
+  --tab-bar-h: 3.5rem;
+}
+
+.shell {
+  display: grid;
+  grid-template-columns: var(--side-nav-w) minmax(0, 1fr);
+  align-items: start;
+}
+
+/* A ruled column down the left edge: the sheet's index, always in view */
+.side-nav {
+  position: sticky;
+  top: var(--header-h, 0px);
+  height: calc(100dvh - var(--header-h, 0px));
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--rule);
+}
+
+.side-nav-groups {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6) var(--space-3) var(--space-3);
+}
+
+.side-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.side-nav-heading {
+  display: flex;
+  gap: var(--space-3);
+  margin: 0;
+  padding-inline: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.side-nav-heading-number {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.side-nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.side-nav-item {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 400;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    color var(--duration-normal) var(--ease-out),
+    transform var(--duration-press) ease-out;
+}
+
+/* Wide: plain words under numbered headings; the icon serves the rail only */
+.side-nav-item svg {
+  display: none;
+}
+
+.side-nav-label {
+  transition: transform var(--duration-normal) var(--ease-out);
+}
+
+.side-nav-item:hover {
+  color: var(--ink);
+}
+
+/* The label leans in on hover */
+.side-nav-item:hover:not([aria-current]) .side-nav-label {
+  transform: translateX(2px);
+}
+
+.side-nav-item[aria-current] {
+  color: var(--ink-on-fill);
+  font-weight: 700;
+}
+
+.side-nav-item:focus-visible,
+.tab-bar-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Two layers behind the items, both shared-layout: they glide between items */
+.nav-hover,
+.nav-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.nav-hover {
+  z-index: -2;
+  background: var(--accent-wash);
+}
+
+.nav-pill {
+  z-index: -1;
+  background: var(--accent);
+}
+
+/* ---------- Where you are: rolling count and ticks ---------- */
+.side-nav-readout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border-top: 1px solid var(--hairline);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.side-nav-readout-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.side-nav-count {
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+/* A one-line window the digits roll through */
+.side-nav-roll {
+  display: inline-grid;
+  overflow: hidden;
+}
+
+.side-nav-roll > * {
+  grid-area: 1 / 1;
+}
+
+.side-nav-total {
+  color: var(--ink-3);
+}
+
+.side-nav-ticks {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 3px;
+  height: 0.75rem;
+  align-items: end;
+}
+
+.side-nav-tick {
+  height: 100%;
+  border-radius: 1px;
+  background: var(--ink);
+  opacity: 0.14;
+  transform: scaleY(0.5);
+  transform-origin: bottom;
+  transition:
+    opacity var(--duration-normal) var(--ease-out),
+    transform var(--duration-normal) var(--ease-out);
+}
+
+.side-nav-tick[data-state='past'] {
+  opacity: 0.4;
+}
+
+.side-nav-tick[data-state='current'] {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+/* ---------- Icon rail ---------- */
+@media (max-width: 1359px) {
+  :root {
+    --side-nav-w: 5rem;
+  }
+
+  .side-nav-groups {
+    gap: var(--space-2);
+    padding: var(--space-6) var(--space-2) var(--space-2);
+    align-items: center;
+  }
+
+  .side-nav-heading,
+  .side-nav-readout {
+    display: none;
+  }
+
+  .side-nav-group + .side-nav-group {
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--hairline);
+  }
+
+  .side-nav-item {
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+  }
+
+  .side-nav-item svg {
+    display: block;
+  }
+
+  .side-nav-item:hover:not([aria-current]) .side-nav-label {
+    transform: translate(0, -50%);
+  }
+
+  /* The label slides out as a tip beside the rail; it stays the accessible name */
+  .side-nav-label {
+    position: absolute;
+    top: 50%;
+    left: calc(100% + var(--space-3));
+    z-index: 5;
+    padding: 0.3rem 0.6rem;
+    border-radius: var(--radius-sm);
+    background: var(--accent);
+    color: var(--ink-on-fill);
+    font-size: 0.75rem;
+    font-weight: 400;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-4px, -50%);
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out);
+  }
+
+  .side-nav-item:hover .side-nav-label,
+  .side-nav-item:focus-visible .side-nav-label {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+}
+
+/* Tall enough for the whole rail: let the tips spill past the panel */
+@media (max-width: 1359px) and (min-height: 640px) {
+  .side-nav-groups {
+    overflow: visible;
+  }
+}
+
+/* ---------- Phone tab bar ---------- */
+.tab-bar {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --tab-bar-space: calc(var(--tab-bar-h) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side-nav {
+    display: none;
+  }
+
+  .page {
+    padding-bottom: calc(var(--page-gutter) + var(--tab-bar-space));
+  }
+
+  .tab-bar {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 20;
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: var(--space-1);
+    padding: var(--space-1) var(--page-gutter) calc(var(--space-1) + env(safe-area-inset-bottom, 0px));
+    background: var(--chrome);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    box-shadow: 0 -1px 0 var(--hairline);
+  }
+
+  .tab-bar-item {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: calc(var(--tab-bar-h) - var(--space-2));
+    border: 0;
+    border-radius: var(--radius-md);
+    background: none;
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 0.6875rem;
+    font-weight: 400;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .tab-bar-item[aria-current] {
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  /* An ink capsule behind the current tab's icon; it glides between tabs */
+  .tab-bar-icon {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 1.75rem;
+  }
+
+  .tab-bar-pill {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: var(--radius-pill);
+    background: var(--accent);
+  }
+
+  .tab-bar-item[aria-current] .tab-bar-icon {
+    color: var(--ink-on-fill);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .tab-bar {
+    background: var(--bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .side-nav-item[aria-current],
+  .tab-bar-item[aria-current] {
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+}

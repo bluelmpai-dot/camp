@@ -1,0 +1,290 @@
+/*
+ * Styles beyond CAMP's greys. Each style is a full palette with its own light and
+ * dark steps (selected, not inverted), keyed off data-style on <html>. Same type
+ * and square sheet as CAMP; only colour changes. Text pairs are checked for 4.5:1.
+ */
+
+/* ---------- Blue: cool slate paper, cobalt accent ---------- */
+:root[data-style='blue'] {
+  --bg: #d9dfe7;
+  --surface: #e5eaf0;
+  --surface-inset: #dce2ea;
+  --surface-raised: #e9eef3;
+  --chrome: rgba(217, 223, 231, 0.8);
+  --scrim: rgba(10, 20, 40, 0.3);
+  --hairline: rgba(15, 27, 45, 0.08);
+  --hairline-strong: rgba(15, 27, 45, 0.15);
+  --rule: rgba(15, 27, 45, 0.14);
+  --dots: rgba(15, 27, 45, 0.06);
+  --ink: #14202f;
+  --ink-2: #3f4e63;
+  --ink-3: #4b5a70;
+  --ink-on-fill: #ffffff;
+  --accent: #2448b8;
+  --accent-hover: #1d3c99;
+  --accent-wash: rgba(29, 78, 216, 0.08);
+  --grid: #cdd5df;
+  --axis: #a2aebd;
+  --series-1: #2448b8;
+  --series-2: #93a4bc;
+  --series-3: #14202f;
+  --series-4: #7aa2f7;
+  --series-5: #3b5a8a;
+  --series-6: #c0cad8;
+  --series-7: #1e3a8a;
+  --series-8: #6b7d96;
+  --status-good: #2f6b46;
+  --status-warning: #92610a;
+  --status-serious: #b45309;
+  --status-critical: #b91c1c;
+  --success-text: #2f6b46;
+}
+
+:root[data-style='blue'][data-theme='dark'] {
+  --bg: #0b111b;
+  --surface: #111a28;
+  --surface-inset: #182436;
+  --surface-raised: #142033;
+  --chrome: rgba(11, 17, 27, 0.82);
+  --scrim: rgba(0, 0, 0, 0.55);
+  --hairline: rgba(230, 237, 247, 0.08);
+  --hairline-strong: rgba(230, 237, 247, 0.15);
+  --rule: rgba(230, 237, 247, 0.14);
+  --dots: rgba(230, 237, 247, 0.06);
+  --ink: #e6edf7;
+  --ink-2: #a3b3c9;
+  --ink-3: #8597b0;
+  --ink-on-fill: #0b111b;
+  --accent: #6ea8fe;
+  --accent-hover: #8bb9ff;
+  --accent-wash: rgba(110, 168, 254, 0.14);
+  --grid: #1c2838;
+  --axis: #33445c;
+  --series-1: #6ea8fe;
+  --series-2: #3b5a8a;
+  --series-3: #e6edf7;
+  --series-4: #2f5fb3;
+  --series-5: #a3c4ff;
+  --series-6: #4b5d78;
+  --series-7: #c7dbff;
+  --series-8: #7488a5;
+  --status-good: #6fcf97;
+  --status-warning: #e8b04a;
+  --status-serious: #fb923c;
+  --status-critical: #f87171;
+  --success-text: #8fd8ad;
+}
+
+/* ---------- Pink: blush paper, raspberry accent ---------- */
+:root[data-style='pink'] {
+  --bg: #e9dce2;
+  --surface: #f1e6eb;
+  --surface-inset: #e7d9e0;
+  --surface-raised: #f4eaee;
+  --chrome: rgba(233, 220, 226, 0.8);
+  --scrim: rgba(42, 21, 32, 0.3);
+  --hairline: rgba(42, 21, 32, 0.08);
+  --hairline-strong: rgba(42, 21, 32, 0.15);
+  --rule: rgba(42, 21, 32, 0.14);
+  --dots: rgba(42, 21, 32, 0.06);
+  --ink: #2c1822;
+  --ink-2: #634553;
+  --ink-3: #6e5160;
+  --ink-on-fill: #ffffff;
+  --accent: #ad1a55;
+  --accent-hover: #931548;
+  --accent-wash: rgba(194, 24, 91, 0.08);
+  --grid: #e2d1d9;
+  --axis: #c4aab7;
+  --series-1: #ad1a55;
+  --series-2: #b896a6;
+  --series-3: #2c1822;
+  --series-4: #f48fb1;
+  --series-5: #7a3552;
+  --series-6: #d9c2cd;
+  --series-7: #8e1245;
+  --series-8: #94707f;
+  --status-good: #3d6b4f;
+  --status-warning: #8a5a00;
+  --status-serious: #b45309;
+  --status-critical: #b3261e;
+  --success-text: #3d6b4f;
+}
+
+:root[data-style='pink'][data-theme='dark'] {
+  --bg: #170d12;
+  --surface: #21131a;
+  --surface-inset: #2c1a23;
+  --surface-raised: #26161e;
+  --chrome: rgba(23, 13, 18, 0.82);
+  --scrim: rgba(0, 0, 0, 0.55);
+  --hairline: rgba(248, 232, 239, 0.08);
+  --hairline-strong: rgba(248, 232, 239, 0.15);
+  --rule: rgba(248, 232, 239, 0.14);
+  --dots: rgba(248, 232, 239, 0.06);
+  --ink: #f8e8ef;
+  --ink-2: #d1aebd;
+  --ink-3: #b08b9c;
+  --ink-on-fill: #170d12;
+  --accent: #f48fb1;
+  --accent-hover: #f7a8c4;
+  --accent-wash: rgba(244, 143, 177, 0.14);
+  --grid: #33202a;
+  --axis: #553846;
+  --series-1: #f48fb1;
+  --series-2: #7a3552;
+  --series-3: #f8e8ef;
+  --series-4: #c2185b;
+  --series-5: #ffc1d6;
+  --series-6: #5e3a4a;
+  --series-7: #e06895;
+  --series-8: #9c7a8a;
+  --status-good: #8fd1a8;
+  --status-warning: #e8b04a;
+  --status-serious: #fb923c;
+  --status-critical: #ff8a80;
+  --success-text: #a7dcbb;
+}
+
+/* ---------- Style picker in Settings ---------- */
+.style-picker,
+.appearance-mode {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.style-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  gap: var(--space-3);
+}
+
+.style-option {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.style-option:hover {
+  border-color: var(--hairline-strong);
+}
+
+.style-option:has(input:checked) {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.style-option:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.style-option-text {
+  display: grid;
+  gap: 2px;
+  padding-inline: var(--space-1);
+}
+
+.style-option-name {
+  font-weight: 700;
+  font-size: 0.875rem;
+}
+
+/* Each preview carries its own palette, light or dark to match the current mode */
+.style-option[data-preview='camp'] {
+  --p-bg: #dcdbd7;
+  --p-surface: #e8e7e3;
+  --p-ink: #262625;
+  --p-accent: #262625;
+}
+
+.style-option[data-preview='blue'] {
+  --p-bg: #d9dfe7;
+  --p-surface: #e5eaf0;
+  --p-ink: #14202f;
+  --p-accent: #2448b8;
+}
+
+.style-option[data-preview='pink'] {
+  --p-bg: #e9dce2;
+  --p-surface: #f1e6eb;
+  --p-ink: #2c1822;
+  --p-accent: #ad1a55;
+}
+
+:root[data-theme='dark'] .style-option[data-preview='camp'] {
+  --p-bg: #101010;
+  --p-surface: #1a1a1a;
+  --p-ink: #ececec;
+  --p-accent: #ececec;
+}
+
+:root[data-theme='dark'] .style-option[data-preview='blue'] {
+  --p-bg: #d9dfe7;
+  --p-surface: #e5eaf0;
+  --p-ink: #14202f;
+  --p-accent: #2448b8;
+}
+
+:root[data-theme='dark'] .style-option[data-preview='pink'] {
+  --p-bg: #e9dce2;
+  --p-surface: #f1e6eb;
+  --p-ink: #2c1822;
+  --p-accent: #ad1a55;
+}
+
+.style-swatch {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  grid-template-rows: auto 1fr;
+  gap: 4px;
+  height: 4.5rem;
+  padding: 4px;
+  border-radius: 1px;
+  background: var(--p-bg);
+}
+
+.style-swatch-bar {
+  grid-column: 1 / -1;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--p-surface);
+}
+
+.style-swatch-tile {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 1px;
+  background: var(--p-surface);
+}
+
+.style-swatch-heading,
+.style-swatch-line {
+  display: block;
+  height: 4px;
+  border-radius: 1px;
+  background: var(--p-ink);
+}
+
+.style-swatch-heading {
+  width: 70%;
+  height: 6px;
+}
+
+.style-swatch-line {
+  opacity: 0.35;
+}
+
+.style-swatch-line-short {
+  width: 55%;
+}
+
+.style-swatch-accent {
+  background: var(--p-accent);
+}
