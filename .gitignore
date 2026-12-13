@@ -7,3 +7,5 @@ coverage
 .vercel
 .claude/
 *.textClipping
+.env*
+!.env.example
