@@ -14,6 +14,8 @@ A single bento board — one canvas of tiles, each sized by how much it matters 
 Everything is stored locally in your browser (`localStorage`). Nothing is uploaded.
 It opens with sample data — use **Settings → Start empty** to begin with your own.
 
+On the first visit a short guide walks through the board one step at a time (welcome, briefing, navigation, Add, search, settings); replay it from **Settings → About** or by searching for "tour".
+
 **Settings → Preferences → I use CAMP for** sets who the board is for: *Studying*, *Work*, *Work and study* or *Everyday life*. It changes the wording (Assignments, Tasks or To-dos; Study, Work or Plans) and shows grades, courses and classes only to people who study.
 
 ## Run it

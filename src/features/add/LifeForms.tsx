@@ -7,7 +7,7 @@ import { validateClass, validateEvent, validateExpense } from './validation'
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const
 
-export function ExpenseForm({ today, onDone }: FormProps) {
+export function ExpenseForm({ today, onDone, onSaved }: FormProps) {
   const { state, dispatch } = useStore()
   const { bind, submit } = useFields({ amount: '', category: 'Food', note: '', date: today })
 
@@ -15,7 +15,7 @@ export function ExpenseForm({ today, onDone }: FormProps) {
     <form
       className="form"
       noValidate
-      onSubmit={submit(validateExpense, (expense) => (dispatch({ type: 'expense/add', expense }), onDone()))}
+      onSubmit={submit(validateExpense, (expense) => (dispatch({ type: 'expense/add', expense }), onSaved('Expense added')))}
     >
       <TextField
         label={`Amount (${state.settings.currency})`}
@@ -40,12 +40,16 @@ export function ExpenseForm({ today, onDone }: FormProps) {
   )
 }
 
-export function EventForm({ today, onDone }: FormProps) {
+export function EventForm({ today, onDone, onSaved }: FormProps) {
   const { dispatch } = useStore()
   const { bind, submit } = useFields({ title: '', date: today, start: '18:00', end: '19:00', location: '', kind: 'Social' })
 
   return (
-    <form className="form" noValidate onSubmit={submit(validateEvent, (event) => (dispatch({ type: 'event/add', event }), onDone()))}>
+    <form
+      className="form"
+      noValidate
+      onSubmit={submit(validateEvent, (event) => (dispatch({ type: 'event/add', event }), onSaved(`Added "${event.title}"`)))}
+    >
       <TextField label="What's happening?" placeholder="e.g. Shift at the café" autoComplete="off" {...bind('title')} />
       <div className="form-grid">
         <SelectField label="Type" {...bind('kind')}>
@@ -63,7 +67,7 @@ export function EventForm({ today, onDone }: FormProps) {
   )
 }
 
-export function ClassForm({ onDone }: FormProps) {
+export function ClassForm({ onDone, onSaved }: FormProps) {
   const { state, dispatch } = useStore()
   const { bind, submit } = useFields({
     courseId: state.courses[0]?.id ?? '',
@@ -82,7 +86,7 @@ export function ClassForm({ onDone }: FormProps) {
       noValidate
       onSubmit={submit(
         (v) => validateClass(v, state.courses),
-        (session) => (dispatch({ type: 'class/add', session }), onDone()),
+        (session) => (dispatch({ type: 'class/add', session }), onSaved('Class added to your timetable')),
       )}
     >
       <div className="form-grid">

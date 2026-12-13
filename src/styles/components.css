@@ -283,7 +283,7 @@
   margin: 0;
   /* Small mono caps: the instrument-panel label on every tile */
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -304,7 +304,7 @@
 
 .tile-index {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   letter-spacing: 0.08em;
   color: var(--ink);
   font-variant-numeric: tabular-nums;

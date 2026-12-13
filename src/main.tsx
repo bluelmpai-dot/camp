@@ -12,6 +12,8 @@ import './styles/nav.css'
 import './styles/accounts.css'
 import './styles/pages.css'
 import './styles/themes.css'
+import './styles/tour.css'
+import './styles/feedback.css'
 
 const root = document.getElementById('root')
 if (!root) throw new Error('Missing #root element in index.html')

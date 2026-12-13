@@ -115,7 +115,7 @@ export function ShortcutsSection() {
   )
 }
 
-export function AboutSection() {
+export function AboutSection({ onTour }: { readonly onTour: () => void }) {
   return (
     <SettingsSection
       id="about"
@@ -133,6 +133,14 @@ export function AboutSection() {
         <div className="settings-row">
           <dt className="t-caption">Privacy</dt>
           <dd className="t-body">Sign-in reads your name and email. Connections are read-only, and tokens stay in memory.</dd>
+        </div>
+        <div className="settings-row">
+          <dt className="t-caption">Guide</dt>
+          <dd className="t-body">
+            <button type="button" className="btn btn-secondary pressable" onClick={onTour}>
+              Take the guided tour
+            </button>
+          </dd>
         </div>
       </dl>
     </SettingsSection>

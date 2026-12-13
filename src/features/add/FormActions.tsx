@@ -1,6 +1,9 @@
 export interface FormProps {
   readonly today: string
+  /** Close without saving. */
   readonly onDone: () => void
+  /** Saved: close and confirm with this message. */
+  readonly onSaved: (message: string) => void
 }
 
 export function FormActions({ submitLabel, onCancel }: { submitLabel: string; onCancel: () => void }) {

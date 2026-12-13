@@ -1,13 +1,16 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { usePages } from './app/usePages'
 import { useShortcuts } from './app/shortcuts'
 import { ErrorBoundary } from './components/ErrorBoundary'
+import { ToastProvider } from './components/feedback/ToastProvider'
 import { Header, PageGreeting } from './components/Header'
 import { toISODate } from './domain/time'
 import { AddSheet } from './features/add/AddSheet'
 import type { AddKind } from './features/add/addKinds'
 import { Board } from './features/board/Board'
 import { SideNav, TabBar } from './features/nav/SectionNav'
+import { OnboardingTour } from './features/onboarding/OnboardingTour'
+import { readTourDone, writeTourDone } from './features/onboarding/tourStorage'
 import { CommandSearch } from './features/search/CommandSearch'
 import { buildSearchItems, type SearchItem } from './features/search/searchItems'
 import { SettingsPage } from './features/settings/SettingsPage'
@@ -41,7 +44,9 @@ export function App({ teamsClient, googleClient, outlookClient, accountClients }
     <ThemeProvider>
       <AccountProvider clients={accounts}>
         <ConnectionsProvider teamsClient={teams} googleClient={google} outlookClient={outlook}>
-          <Shell />
+          <ToastProvider>
+            <Shell />
+          </ToastProvider>
         </ConnectionsProvider>
       </AccountProvider>
     </ThemeProvider>
@@ -56,7 +61,15 @@ function Shell() {
   const [addKind, setAddKind] = useState<AddKind | null>(null)
   const [lastAddKind, setLastAddKind] = useState<AddKind>('Task')
   const [searchOpen, setSearchOpen] = useState(false)
+  // First visit: the guide opens as soon as someone arrives; replayable from Settings or search.
+  const [tourOpen, setTourOpen] = useState(() => !readTourDone())
   const onSettingsPage = pages.route.page === 'settings'
+  const showTour = tourOpen && !onSettingsPage
+  // A first visit through a link to Settings still starts on the board, where the guide points.
+  const { goHome } = pages
+  useEffect(() => {
+    if (tourOpen && onSettingsPage) goHome()
+  }, [tourOpen, onSettingsPage, goHome])
 
   const openAdd = useCallback((kind: AddKind) => {
     setLastAddKind(kind)
@@ -66,7 +79,17 @@ function Shell() {
   const closeAdd = useCallback(() => setAddKind(null), [])
   const toggleSearch = useCallback(() => setSearchOpen((open) => !open), [])
   const dismissSearch = useCallback(() => setSearchOpen(false), [])
-  useShortcuts({ onSearch: toggleSearch, onAdd: addLast })
+  const startTour = useCallback(() => {
+    setSearchOpen(false)
+    pages.goHome()
+    setTourOpen(true)
+  }, [pages])
+  const finishTour = useCallback(() => {
+    writeTourDone()
+    setTourOpen(false)
+  }, [])
+  const ignore = useCallback(() => {}, [])
+  useShortcuts({ onSearch: showTour ? ignore : toggleSearch, onAdd: showTour ? ignore : addLast })
 
   const items = useMemo(() => (searchOpen ? buildSearchItems(state, now, theme) : []), [searchOpen, state, now, theme])
   const run = useCallback(
@@ -76,9 +99,10 @@ function Shell() {
       else if (target.kind === 'settings') pages.openSettings(target.section)
       else if (target.kind === 'add') addLast()
       else if (target.kind === 'style') setStyle(target.style)
+      else if (target.kind === 'tour') startTour()
       else toggle()
     },
-    [pages, addLast, toggle, setStyle],
+    [pages, addLast, toggle, setStyle, startTour],
   )
 
   return (
@@ -90,7 +114,7 @@ function Shell() {
       <div className="shell">
         <SideNav active={pages.active} onJump={pages.jump} settingsOpen={onSettingsPage} onProfile={() => pages.openSettings('account')} />
         {pages.route.page === 'settings' ? (
-          <SettingsPage current={pages.route.section} onSection={pages.openSettings} onBack={pages.goHome} />
+          <SettingsPage current={pages.route.section} onSection={pages.openSettings} onBack={pages.goHome} onTour={startTour} />
         ) : (
           <main id="main" className="page">
             <PageGreeting now={now} name={state.settings.name} />
@@ -103,6 +127,7 @@ function Shell() {
       <TabBar active={pages.active} onJump={pages.jump} />
       <AddSheet open={addKind !== null} initialKind={addKind ?? lastAddKind} today={toISODate(now)} onClose={closeAdd} />
       {searchOpen && <CommandSearch items={items} onDismiss={dismissSearch} onRun={run} />}
+      {showTour && <OnboardingTour onDone={finishTour} />}
     </>
   )
 }

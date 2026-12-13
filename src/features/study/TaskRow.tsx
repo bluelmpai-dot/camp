@@ -6,6 +6,7 @@ import { taskUrgency, type Urgency } from '../../domain/tasks'
 import { parseDateTime, relativeDue } from '../../domain/time'
 import type { Course, Severity, Task } from '../../domain/types'
 import { useStore } from '../../state/StoreProvider'
+import { useUndoableRemove } from '../../state/useUndoableRemove'
 
 const URGENCY_SEVERITY: Partial<Record<Urgency, Severity>> = {
   overdue: 'critical',
@@ -21,6 +22,7 @@ interface Props {
 
 export function TaskRow({ task, course, now, removable = false }: Props) {
   const { dispatch } = useStore()
+  const remove = useUndoableRemove()
   const severity = URGENCY_SEVERITY[taskUrgency(task, now)]
   const dueText = relativeDue(parseDateTime(task.due), now)
 
@@ -78,7 +80,7 @@ export function TaskRow({ task, course, now, removable = false }: Props) {
             type="button"
             className="icon-btn subtle pressable"
             aria-label={`Delete "${task.title}"`}
-            onClick={() => dispatch({ type: 'task/remove', id: task.id })}
+            onClick={() => remove.task(task.id)}
           >
             <Icon name="trash" size={15} />
           </button>

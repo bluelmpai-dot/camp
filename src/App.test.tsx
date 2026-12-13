@@ -1,3 +1,4 @@
+import { writeTourDone } from './features/onboarding/tourStorage'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -20,6 +21,8 @@ function renderApp(state: AppState = createDemoState(NOW)) {
 beforeEach(() => {
   vi.useFakeTimers({ now: NOW, toFake: ['Date'] })
   window.localStorage.clear()
+  // The first-run guide covers the page; its own tests clear this.
+  writeTourDone()
   window.history.replaceState(null, '', '/')
 })
 

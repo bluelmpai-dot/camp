@@ -5,13 +5,17 @@ import { FormActions, type FormProps } from './FormActions'
 import { useFields } from './useFields'
 import { validateAssessment, validateCourse, validateTask } from './validation'
 
-export function TaskForm({ today, onDone }: FormProps) {
+export function TaskForm({ today, onDone, onSaved }: FormProps) {
   const { state, dispatch } = useStore()
   const focus = focusOf(state.settings)
   const { bind, submit } = useFields({ title: '', courseId: '', kind: defaultTaskKind(focus), date: today, time: '23:59' })
 
   return (
-    <form className="form" noValidate onSubmit={submit(validateTask, (task) => (dispatch({ type: 'task/add', task }), onDone()))}>
+    <form
+      className="form"
+      noValidate
+      onSubmit={submit(validateTask, (task) => (dispatch({ type: 'task/add', task }), onSaved(`Added "${task.title}"`)))}
+    >
       <TextField label="What needs doing?" placeholder={TASK_PLACEHOLDER[focus]} autoComplete="off" {...bind('title')} />
       <div className="form-grid">
         {studies(focus) && (
@@ -37,7 +41,7 @@ export function TaskForm({ today, onDone }: FormProps) {
   )
 }
 
-export function GradeForm({ onDone }: FormProps) {
+export function GradeForm({ onDone, onSaved }: FormProps) {
   const { state, dispatch } = useStore()
   const { bind, submit } = useFields({ courseId: state.courses[0]?.id ?? '', title: '', weight: '', score: '' })
 
@@ -49,7 +53,7 @@ export function GradeForm({ onDone }: FormProps) {
       noValidate
       onSubmit={submit(
         (v) => validateAssessment(v, state),
-        (assessment) => (dispatch({ type: 'assessment/add', assessment }), onDone()),
+        (assessment) => (dispatch({ type: 'assessment/add', assessment }), onSaved('Grade added')),
       )}
     >
       <SelectField label="Course" {...bind('courseId')}>
@@ -77,7 +81,7 @@ export function GradeForm({ onDone }: FormProps) {
   )
 }
 
-export function CourseForm({ onDone }: FormProps) {
+export function CourseForm({ onDone, onSaved }: FormProps) {
   const { state, dispatch } = useStore()
   const { bind, submit } = useFields({ code: '', name: '', credits: '3', target: '80' })
 
@@ -87,7 +91,7 @@ export function CourseForm({ onDone }: FormProps) {
       noValidate
       onSubmit={submit(
         (v) => validateCourse(v, state.courses),
-        (course) => (dispatch({ type: 'course/add', course }), onDone()),
+        (course) => (dispatch({ type: 'course/add', course }), onSaved(`Added ${course.code}`)),
       )}
     >
       <div className="form-grid">

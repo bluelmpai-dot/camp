@@ -10,6 +10,8 @@ interface Props {
   readonly current: SettingsSectionId
   readonly onSection: (id: SettingsSectionId) => void
   readonly onBack: () => void
+  /** Replays the first-run guide on the dashboard. */
+  readonly onTour: () => void
 }
 
 /** The sheet's index: a ruled column on wide screens, a row of tabs that scrolls sideways on phones. */
@@ -60,7 +62,7 @@ export function SettingsPage(props: Props) {
             <ConnectionsSection />
             <DataSection />
             <ShortcutsSection />
-            <AboutSection />
+            <AboutSection onTour={props.onTour} />
           </div>
         </ErrorBoundary>
       </div>

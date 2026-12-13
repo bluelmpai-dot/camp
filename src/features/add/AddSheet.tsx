@@ -1,4 +1,5 @@
 import { useState, type ComponentType } from 'react'
+import { useToast } from '../../components/feedback/ToastProvider'
 import { Segmented } from '../../components/ui/Segmented'
 import { Sheet } from '../../components/ui/Sheet'
 import { focusOf, studies } from '../../domain/focus'
@@ -30,10 +31,15 @@ function AddSheetBody({ initialKind, today, onClose }: Omit<Props, 'open'>) {
   const kinds = forStudy ? ADD_KINDS : ADD_KINDS.filter((k) => !STUDY_ONLY_KINDS.includes(k))
   const [kind, setKind] = useState<AddKind>(kinds.includes(initialKind) ? initialKind : kinds[0])
   const Form = FORMS[kind]
+  const toast = useToast()
+  const saved = (message: string) => {
+    toast({ message })
+    onClose()
+  }
   return (
     <div className="add-sheet">
       <Segmented options={kinds} value={kind} onChange={setKind} label="What to add" />
-      <Form key={kind} today={today} onDone={onClose} />
+      <Form key={kind} today={today} onDone={onClose} onSaved={saved} />
     </div>
   )
 }

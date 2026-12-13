@@ -1,3 +1,5 @@
+import { TOUR_STEPS } from './onboarding/tourSteps'
+import { TOUR_KEY, writeTourDone } from './onboarding/tourStorage'
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -43,6 +45,10 @@ async function backToDashboard(user: UserEvent) {
   await screen.findByRole('heading', { level: 1, name: /Good (morning|afternoon|evening)/ })
 }
 
+function toastRegion(): HTMLElement {
+  return document.querySelector('.toast-region') as HTMLElement
+}
+
 function card(heading: string): HTMLElement {
   return screen.getByRole('heading', { name: heading }).closest('article') as HTMLElement
 }
@@ -50,6 +56,8 @@ function card(heading: string): HTMLElement {
 beforeEach(() => {
   vi.useFakeTimers({ now: NOW, toFake: ['Date'] })
   window.localStorage.clear()
+  // The first-run guide covers the page; its own tests clear this.
+  writeTourDone()
   window.history.replaceState(null, '', '/')
 })
 
@@ -841,6 +849,92 @@ describe('currency', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))
     await backToDashboard(user)
     expect(within(card("This week's budget")).getAllByText(/RM/).length).toBeGreaterThan(0)
+  })
+})
+
+describe('feedback and undo', () => {
+  it('confirms a new task in a toast without moving focus', async () => {
+    const user = userEvent.setup()
+    renderApp()
+    const dialog = await openAdd(user, 'Task')
+    await user.type(within(dialog).getByLabelText('What needs doing?'), 'Call the landlord')
+    await user.click(within(dialog).getByRole('button', { name: 'Add task' }))
+    const toast = toastRegion()
+    expect(toast).toHaveTextContent('Added "Call the landlord"')
+    expect(toast.contains(document.activeElement)).toBe(false)
+  })
+
+  it('deletes a task at once and puts it back with Undo', async () => {
+    const user = userEvent.setup()
+    renderApp()
+    const tasks = card('Tasks & assignments')
+    await user.click(within(tasks).getByRole('button', { name: 'Delete "Problem set 9"' }))
+    expect(within(tasks).queryByText('Problem set 9')).not.toBeInTheDocument()
+    const toast = toastRegion()
+    expect(toast).toHaveTextContent('Deleted "Problem set 9"')
+    await user.click(within(toast).getByRole('button', { name: 'Undo' }))
+    expect(within(tasks).getByText('Problem set 9')).toBeInTheDocument()
+    expect(within(toast).queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument()
+  })
+
+  it('puts a removed schedule item back with Undo', async () => {
+    const user = userEvent.setup()
+    renderApp()
+    const schedule = card('Schedule')
+    await user.click(within(schedule).getByRole('button', { name: 'Remove Café shift' }))
+    expect(within(schedule).queryByText('Café shift')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(within(schedule).getByText('Café shift')).toBeInTheDocument()
+  })
+})
+
+describe('guided tour', () => {
+  it('walks a first-time visitor through CAMP one step at a time and does not come back', async () => {
+    window.localStorage.removeItem(TOUR_KEY)
+    const user = userEvent.setup()
+    const { unmount } = renderApp()
+    const tour = await screen.findByRole('dialog', { name: 'Welcome to CAMP' })
+    expect(within(tour).getByText(`Step 1 of ${TOUR_STEPS.length}`)).toBeInTheDocument()
+    expect(within(tour).queryByRole('button', { name: 'Back' })).not.toBeInTheDocument()
+    await user.click(within(tour).getByRole('radio', { name: 'Work' }))
+    await user.click(within(tour).getByRole('button', { name: 'Next' }))
+    expect(screen.getByRole('dialog', { name: 'Start with the briefing' })).toHaveTextContent(`Step 2 of ${TOUR_STEPS.length}`)
+    await user.click(screen.getByRole('button', { name: 'Back' }))
+    expect(screen.getByRole('radio', { name: 'Work' })).toBeChecked()
+    for (const step of TOUR_STEPS.slice(0, -1)) {
+      expect(screen.getByRole('dialog', { name: step.title })).toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: 'Next' }))
+    }
+    await user.click(screen.getByRole('button', { name: 'Start using CAMP' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    // The pick from the welcome stop stuck
+    expect(screen.getByRole('heading', { name: 'Tasks & to-dos' })).toBeInTheDocument()
+    unmount()
+    renderApp()
+    expect(screen.queryByRole('dialog', { name: 'Welcome to CAMP' })).not.toBeInTheDocument()
+  })
+
+  it('starts on first arrival even through a link to Settings', async () => {
+    window.localStorage.removeItem(TOUR_KEY)
+    window.history.replaceState(null, '', '#/settings/preferences')
+    renderApp()
+    expect(await screen.findByRole('dialog', { name: 'Welcome to CAMP' })).toBeInTheDocument()
+    expect(window.location.hash).not.toContain('settings')
+  })
+
+  it('can be skipped with Escape, and replayed from Settings', async () => {
+    window.localStorage.removeItem(TOUR_KEY)
+    const user = userEvent.setup()
+    renderApp()
+    await screen.findByRole('dialog', { name: 'Welcome to CAMP' })
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog', { name: 'Welcome to CAMP' })).not.toBeInTheDocument()
+    expect(window.localStorage.getItem(TOUR_KEY)).toBe('done')
+    const page = await openSettings(user)
+    await user.click(within(page).getByRole('button', { name: 'Take the guided tour' }))
+    expect(await screen.findByRole('dialog', { name: 'Welcome to CAMP' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Skip guide' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 })
 

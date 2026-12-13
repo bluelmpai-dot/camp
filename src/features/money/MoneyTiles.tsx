@@ -6,6 +6,7 @@ import { StatusBadge } from '../../components/ui/StatusBadge'
 import { budgetSummary, formatMoney, spendByCategory, weekExpenses } from '../../domain/budget'
 import { DAYS_PER_WEEK, daysBetween, formatShortDate, weekStart } from '../../domain/time'
 import { useStore } from '../../state/StoreProvider'
+import { useUndoableRemove } from '../../state/useUndoableRemove'
 import type { OpenAdd } from '../add/addKinds'
 
 const RECENT_LIMIT = 6
@@ -68,7 +69,8 @@ export function BudgetTile({ today, onAdd }: { today: string; onAdd: OpenAdd }) 
 }
 
 export function RecentSpendTile() {
-  const { state, dispatch } = useStore()
+  const { state } = useStore()
+  const remove = useUndoableRemove()
   const { currency } = state.settings
   const recent = [...state.expenses].sort((a, b) => b.date.localeCompare(a.date)).slice(0, RECENT_LIMIT)
 
@@ -92,7 +94,7 @@ export function RecentSpendTile() {
                   type="button"
                   className="icon-btn subtle pressable"
                   aria-label={`Delete ${e.note || e.category} expense`}
-                  onClick={() => dispatch({ type: 'expense/remove', id: e.id })}
+                  onClick={() => remove.expense(e.id)}
                 >
                   <Icon name="trash" size={15} />
                 </button>

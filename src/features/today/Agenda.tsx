@@ -4,6 +4,7 @@ import { Icon } from '../../components/ui/Icon'
 import { agendaForDate, currentAndNext, type AgendaItem } from '../../domain/schedule'
 import { addDays, daysBetween, formatDuration, formatShortDate, minutesOfDay, timeToMinutes, toISODate } from '../../domain/time'
 import { useStore } from '../../state/StoreProvider'
+import { useUndoableRemove } from '../../state/useUndoableRemove'
 import type { ISODate } from '../../domain/types'
 import type { OpenAdd } from '../add/addKinds'
 
@@ -47,9 +48,9 @@ function ImportedAction({ item }: { item: AgendaItem }) {
 }
 
 function AgendaRow({ item, state, nowMin }: { item: AgendaItem; state: ItemState; nowMin: number }) {
-  const { dispatch } = useStore()
+  const removeItem = useUndoableRemove()
   const live = liveLabel(item, state, nowMin)
-  const remove = () => dispatch(item.source === 'class' ? { type: 'class/remove', id: item.id } : { type: 'event/remove', id: item.id })
+  const remove = () => (item.source === 'class' ? removeItem.session(item.id) : removeItem.event(item.id))
 
   return (
     <li className="agenda-item" data-state={state}>

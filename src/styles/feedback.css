@@ -1,0 +1,142 @@
+/* ---------- Toasts: one at a time, bottom centre, above the phone tab bar ---------- */
+.toast-region {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--tab-bar-space, 0px) + var(--page-gutter) + 0.25rem);
+  z-index: 55;
+  width: min(30rem, calc(100vw - 2rem));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 3rem;
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  color: var(--ink-on-fill);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+  pointer-events: auto;
+  animation: toast-in var(--duration-normal) var(--ease-out);
+}
+
+.toast-message {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.toast-action,
+.toast-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.toast-action {
+  padding-inline: var(--space-3);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.toast-action:hover,
+.toast-close:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+:root:not([data-theme='dark']) .toast-action:hover,
+:root:not([data-theme='dark']) .toast-close:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.toast-action:focus-visible,
+.toast-close:focus-visible {
+  outline: 2px solid var(--ink-on-fill);
+  outline-offset: -4px;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+}
+
+/* ---------- Touch: every control is at least 44px to a finger ---------- */
+/* Small controls keep their look and get an invisible hit area around them. */
+.check,
+.icon-btn.subtle {
+  position: relative;
+}
+
+.check::before,
+.icon-btn.subtle::before {
+  content: '';
+  position: absolute;
+  inset: -10px;
+}
+
+.icon-btn.subtle::before {
+  inset: -7px;
+}
+
+@media (pointer: coarse) {
+  /* On touch screens the controls themselves grow to the 44px minimum */
+  .icon-btn {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .header-actions .btn-compact,
+  .btn {
+    min-height: 2.75rem;
+  }
+
+  .segmented button {
+    min-height: 2.75rem;
+    padding-inline: 0.9rem;
+  }
+
+  .search-trigger,
+  .header-actions .btn-compact,
+  .stepper-controls .icon-btn {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+}
+
+@media (pointer: coarse) and (max-width: 767px) {
+  .search-trigger {
+    width: 2.75rem;
+  }
+}
+
+/* ---------- Reading: a list title wraps to a second line before it is cut off ---------- */
+.row-main .t-body {
+  display: -webkit-box;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
+}

@@ -13,6 +13,7 @@ export type SearchTarget =
   | { readonly kind: 'add' }
   | { readonly kind: 'theme' }
   | { readonly kind: 'style'; readonly style: ThemeStyle }
+  | { readonly kind: 'tour' }
 
 export interface SearchItem {
   readonly id: string
@@ -74,6 +75,14 @@ const actionItems = (theme: 'light' | 'dark'): SearchItem[] => [
     keywords: 'theme dark light',
     icon: theme === 'dark' ? 'sun' : 'moon',
     target: { kind: 'theme' },
+  },
+  {
+    id: 'action:tour',
+    label: 'Take the guided tour',
+    hint: 'Help · a one-minute look around',
+    icon: 'pin',
+    keywords: 'onboarding guide help tutorial walkthrough',
+    target: { kind: 'tour' },
   },
   ...STYLE_OPTIONS.map((o): SearchItem => ({
     id: `style:${o.id}`,

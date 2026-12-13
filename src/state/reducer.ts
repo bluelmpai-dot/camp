@@ -61,7 +61,7 @@ function toggleHabit(habit: Habit, date: ISODate): Habit {
 
 /**
  * Imported tasks are owned by their provider, with one exception: if the
- * student ticked one off here, a later sync doesn't un-tick it.
+ * person ticked one off here, a later sync doesn't un-tick it.
  */
 function syncTasks(tasks: readonly Task[], provider: TaskSource['provider'], incoming: readonly Task[]): Task[] {
   const isFromProvider = (t: Task) => t.source?.provider === provider
