@@ -20,7 +20,6 @@
   color: var(--ink-on-fill);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
   pointer-events: auto;
-  animation: toast-in var(--duration-normal) var(--ease-out);
 }
 
 .toast-message {
@@ -67,19 +66,6 @@
 .toast-close:focus-visible {
   outline: 2px solid var(--ink-on-fill);
   outline-offset: -4px;
-}
-
-@keyframes toast-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .toast {
-    animation: none;
-  }
 }
 
 /* ---------- Touch: every control is at least 44px to a finger ---------- */

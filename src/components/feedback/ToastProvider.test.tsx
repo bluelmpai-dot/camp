@@ -14,6 +14,10 @@ function Trigger({ toast }: { toast: Toast }) {
 
 afterEach(() => vi.useRealTimers())
 
+/** Lets the leaving toast finish its exit (a frame or two). */
+const settle = () => act(async () => void (await vi.advanceTimersByTimeAsync(FRAME_BUDGET_MS)))
+const FRAME_BUDGET_MS = 100
+
 describe('ToastProvider', () => {
   it('announces the message politely and clears it after a few seconds', async () => {
     vi.useFakeTimers()
@@ -26,6 +30,7 @@ describe('ToastProvider', () => {
     expect(screen.getByRole('status')).toHaveAttribute('aria-live', 'polite')
     expect(screen.getByRole('status')).toHaveTextContent('Saved')
     act(() => vi.advanceTimersByTime(TOAST_MS))
+    await settle()
     expect(screen.getByRole('status')).toBeEmptyDOMElement()
   })
 
@@ -42,6 +47,7 @@ describe('ToastProvider', () => {
     expect(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument()
     act(() => screen.getByRole('button', { name: 'Undo' }).click())
     expect(run).toHaveBeenCalledTimes(1)
+    await settle()
     expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument()
     expect(TOAST_WITH_ACTION_MS).toBeGreaterThan(TOAST_MS)
   })

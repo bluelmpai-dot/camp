@@ -1,3 +1,4 @@
+import { AnimatePresence, MotionConfig } from 'motion/react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { usePages } from './app/usePages'
 import { useShortcuts } from './app/shortcuts'
@@ -43,19 +44,21 @@ export function App({ teamsClient, googleClient, outlookClient, accountClients }
   const accounts = useMemo(() => accountClients ?? defaultAccountClients(), [accountClients])
 
   return (
-    <ThemeProvider>
-      <AccountProvider clients={accounts}>
-        <ConnectionsProvider teamsClient={teams} googleClient={google} outlookClient={outlook}>
-          <ToastProvider>
-            <SoundProvider>
-              <AuthGate>
-                <Shell />
-              </AuthGate>
-            </SoundProvider>
-          </ToastProvider>
-        </ConnectionsProvider>
-      </AccountProvider>
-    </ThemeProvider>
+    <MotionConfig reducedMotion="user">
+      <ThemeProvider>
+        <AccountProvider clients={accounts}>
+          <ConnectionsProvider teamsClient={teams} googleClient={google} outlookClient={outlook}>
+            <ToastProvider>
+              <SoundProvider>
+                <AuthGate>
+                  <Shell />
+                </AuthGate>
+              </SoundProvider>
+            </ToastProvider>
+          </ConnectionsProvider>
+        </AccountProvider>
+      </ThemeProvider>
+    </MotionConfig>
   )
 }
 
@@ -132,7 +135,7 @@ function Shell() {
       </div>
       <TabBar active={pages.active} onJump={pages.jump} />
       <AddSheet open={addKind !== null} initialKind={addKind ?? lastAddKind} today={toISODate(now)} onClose={closeAdd} />
-      {searchOpen && <CommandSearch items={items} onDismiss={dismissSearch} onRun={run} />}
+      <AnimatePresence>{searchOpen && <CommandSearch key="search" items={items} onDismiss={dismissSearch} onRun={run} />}</AnimatePresence>
       {showTour && <OnboardingTour onDone={finishTour} />}
     </>
   )

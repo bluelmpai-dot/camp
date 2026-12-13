@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from 'motion/react'
 import { seriesColor } from '../../components/charts/seriesColor'
 import { Card } from '../../components/ui/Card'
 import { Icon } from '../../components/ui/Icon'
@@ -5,6 +6,7 @@ import { agendaForDate, currentAndNext, type AgendaItem } from '../../domain/sch
 import { addDays, daysBetween, formatDuration, formatShortDate, minutesOfDay, timeToMinutes, toISODate } from '../../domain/time'
 import { useStore } from '../../state/StoreProvider'
 import { useUndoableRemove } from '../../state/useUndoableRemove'
+import { ROW_MOTION } from '../../lib/motion'
 import type { ISODate } from '../../domain/types'
 import type { OpenAdd } from '../add/addKinds'
 
@@ -53,7 +55,7 @@ function AgendaRow({ item, state, nowMin }: { item: AgendaItem; state: ItemState
   const remove = () => (item.source === 'class' ? removeItem.session(item.id) : removeItem.event(item.id))
 
   return (
-    <li className="agenda-item" data-state={state}>
+    <motion.li className="agenda-item" data-state={state} {...ROW_MOTION}>
       <div className="agenda-time tabular">
         <span>{item.start}</span>
         <span className="t-caption">{item.end}</span>
@@ -87,7 +89,7 @@ function AgendaRow({ item, state, nowMin }: { item: AgendaItem; state: ItemState
           </button>
         )}
       </span>
-    </li>
+    </motion.li>
   )
 }
 
@@ -137,9 +139,11 @@ export function Agenda({ now, date, onDateChange: setDate, onAdd }: AgendaProps)
         </div>
       ) : (
         <ol className="list agenda">
-          {agenda.map((item) => (
-            <AgendaRow key={item.id} item={item} state={itemState(item, date === today, nowMin, current, next)} nowMin={nowMin} />
-          ))}
+          <AnimatePresence initial={false}>
+            {agenda.map((item) => (
+              <AgendaRow key={item.id} item={item} state={itemState(item, date === today, nowMin, current, next)} nowMin={nowMin} />
+            ))}
+          </AnimatePresence>
         </ol>
       )}
     </Card>

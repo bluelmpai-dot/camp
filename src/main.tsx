@@ -16,6 +16,7 @@ import './styles/themes.css'
 import './styles/tour.css'
 import './styles/feedback.css'
 import './styles/welcome.css'
+import './styles/motion.css'
 
 const root = document.getElementById('root')
 if (!root) throw new Error('Missing #root element in index.html')

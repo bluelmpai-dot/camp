@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from 'motion/react'
 import { CategoryBars } from '../../components/charts/CategoryBars'
 import { Card } from '../../components/ui/Card'
 import { Icon } from '../../components/ui/Icon'
@@ -7,6 +8,7 @@ import { budgetSummary, formatMoney, spendByCategory, weekExpenses } from '../..
 import { DAYS_PER_WEEK, daysBetween, formatShortDate, weekStart } from '../../domain/time'
 import { useStore } from '../../state/StoreProvider'
 import { useUndoableRemove } from '../../state/useUndoableRemove'
+import { ROW_MOTION } from '../../lib/motion'
 import type { OpenAdd } from '../add/addKinds'
 
 const RECENT_LIMIT = 6
@@ -80,27 +82,29 @@ export function RecentSpendTile() {
         <p className="empty">No expenses logged yet.</p>
       ) : (
         <ul className="list">
-          {recent.map((e) => (
-            <li key={e.id} className="row">
-              <div className="row-main">
-                <p className="t-body">{e.note || e.category}</p>
-                <p className="t-caption">
-                  {e.category} · {formatShortDate(e.date)}
-                </p>
-              </div>
-              <span className="t-body tabular">{formatMoney(e.amount, currency)}</span>
-              <span className="row-actions">
-                <button
-                  type="button"
-                  className="icon-btn subtle pressable"
-                  aria-label={`Delete ${e.note || e.category} expense`}
-                  onClick={() => remove.expense(e.id)}
-                >
-                  <Icon name="trash" size={15} />
-                </button>
-              </span>
-            </li>
-          ))}
+          <AnimatePresence initial={false}>
+            {recent.map((e) => (
+              <motion.li key={e.id} className="row" {...ROW_MOTION}>
+                <div className="row-main">
+                  <p className="t-body">{e.note || e.category}</p>
+                  <p className="t-caption">
+                    {e.category} · {formatShortDate(e.date)}
+                  </p>
+                </div>
+                <span className="t-body tabular">{formatMoney(e.amount, currency)}</span>
+                <span className="row-actions">
+                  <button
+                    type="button"
+                    className="icon-btn subtle pressable"
+                    aria-label={`Delete ${e.note || e.category} expense`}
+                    onClick={() => remove.expense(e.id)}
+                  >
+                    <Icon name="trash" size={15} />
+                  </button>
+                </span>
+              </motion.li>
+            ))}
+          </AnimatePresence>
         </ul>
       )}
     </Card>

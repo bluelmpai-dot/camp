@@ -1,4 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { FLOAT_MOTION } from '../../lib/motion'
 import { Icon } from '../ui/Icon'
 
 /** Long enough to read and reach Undo; pauses while the pointer or focus is on the toast. */
@@ -38,7 +40,7 @@ export function ToastProvider({ children }: { readonly children: ReactNode }) {
     <ToastContext.Provider value={value}>
       {children}
       <div className="toast-region" role="status" aria-live="polite">
-        {toast && <ToastView key={toast.id} toast={toast} onDismiss={dismiss} />}
+        <AnimatePresence mode="wait">{toast && <ToastView key={toast.id} toast={toast} onDismiss={dismiss} />}</AnimatePresence>
       </div>
     </ToastContext.Provider>
   )
@@ -58,7 +60,8 @@ function ToastView({ toast, onDismiss }: { readonly toast: Toast; readonly onDis
   }
 
   return (
-    <div
+    <motion.div
+      {...FLOAT_MOTION}
       className="toast"
       onPointerEnter={() => setPaused(true)}
       onPointerLeave={() => setPaused(false)}
@@ -74,7 +77,7 @@ function ToastView({ toast, onDismiss }: { readonly toast: Toast; readonly onDis
       <button type="button" className="toast-close pressable" aria-label="Dismiss" onClick={onDismiss}>
         <Icon name="close" size={14} />
       </button>
-    </div>
+    </motion.div>
   )
 }
 

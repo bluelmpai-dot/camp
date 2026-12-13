@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react'
+import { runViewTransition } from '../lib/viewTransition'
 import {
   applyTheme,
   DARK_QUERY,
@@ -28,11 +29,7 @@ interface ThemeApi {
 const ThemeContext = createContext<ThemeApi | null>(null)
 
 /** Cross-fade the switch where the browser can, so the whole screen doesn't snap from white to black. */
-function withTransition(update: () => void): void {
-  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
-  if (reduceMotion || typeof document.startViewTransition !== 'function') return update()
-  document.startViewTransition(update)
-}
+const withTransition = (update: () => void) => runViewTransition(update, 'theme')
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [preference, setPreferenceState] = useState<ThemePreference>(() => readThemePreference(window.localStorage))
@@ -49,7 +46,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return () => query.removeEventListener('change', onChange)
   }, [])
 
-  useEffect(() => {
+  // Layout effect: the new colours must be on <html> before the cross-fade takes its snapshot
+  useLayoutEffect(() => {
     applyTheme(document, theme, style)
   }, [theme, style])
 

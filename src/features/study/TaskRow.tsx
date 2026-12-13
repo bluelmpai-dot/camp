@@ -1,3 +1,4 @@
+import { motion } from 'motion/react'
 import type { CSSProperties } from 'react'
 import { seriesColor } from '../../components/charts/seriesColor'
 import { Icon } from '../../components/ui/Icon'
@@ -7,6 +8,7 @@ import { parseDateTime, relativeDue } from '../../domain/time'
 import type { Course, Severity, Task } from '../../domain/types'
 import { useStore } from '../../state/StoreProvider'
 import { useUndoableRemove } from '../../state/useUndoableRemove'
+import { ROW_MOTION } from '../../lib/motion'
 
 const URGENCY_SEVERITY: Partial<Record<Urgency, Severity>> = {
   overdue: 'critical',
@@ -27,7 +29,7 @@ export function TaskRow({ task, course, now, removable = false }: Props) {
   const dueText = relativeDue(parseDateTime(task.due), now)
 
   return (
-    <li className="row task-row" data-done={task.done}>
+    <motion.li className="row task-row" data-done={task.done} {...ROW_MOTION}>
       <button
         type="button"
         role="checkbox"
@@ -86,6 +88,6 @@ export function TaskRow({ task, course, now, removable = false }: Props) {
           </button>
         </span>
       )}
-    </li>
+    </motion.li>
   )
 }

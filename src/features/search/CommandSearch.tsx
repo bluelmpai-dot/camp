@@ -1,5 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { motion } from 'motion/react'
 import { Icon } from '../../components/ui/Icon'
+import { FADE_MOTION, SETTLE } from '../../lib/motion'
 import { rankItems, type SearchItem } from './searchItems'
 
 interface Props {
@@ -60,6 +62,14 @@ function Result({
  * The command bar: one field that finds any section, setting, task, course or
  * event and jumps to it. Arrow keys move, Enter opens, Escape closes.
  */
+/** Drops in from where the search field sits, never from the middle of the screen. */
+const PANEL_MOTION = {
+  initial: { opacity: 0, y: -6, scale: 0.985 },
+  animate: { opacity: 1, y: 0, scale: 1 },
+  exit: { opacity: 0, y: -4, scale: 0.99, transition: { duration: 0.12 } },
+  transition: SETTLE,
+} as const
+
 export function CommandSearch({ items, onDismiss, onRun }: Props) {
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
@@ -80,8 +90,8 @@ export function CommandSearch({ items, onDismiss, onRun }: Props) {
   }
 
   return (
-    <div className="search-layer" onMouseDown={(e) => e.target === e.currentTarget && onDismiss()}>
-      <div className="search-panel" role="dialog" aria-modal="true" aria-label="Search CAMP">
+    <motion.div {...FADE_MOTION} className="search-layer" onMouseDown={(e) => e.target === e.currentTarget && onDismiss()}>
+      <motion.div {...PANEL_MOTION} className="search-panel" role="dialog" aria-modal="true" aria-label="Search CAMP">
         <div className="search-field">
           <Icon name="search" size={18} />
           <input
@@ -135,7 +145,7 @@ export function CommandSearch({ items, onDismiss, onRun }: Props) {
             <kbd>Esc</kbd> close
           </span>
         </p>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   )
 }

@@ -1,3 +1,4 @@
+import { AnimatePresence } from 'motion/react'
 import { useState } from 'react'
 import { Card } from '../../components/ui/Card'
 import { Icon } from '../../components/ui/Icon'
@@ -53,9 +54,11 @@ export function TaskList({ now, onAdd }: { now: Date; onAdd: OpenAdd }) {
         <p className="empty">{filter === 'Done' ? 'Nothing completed yet.' : 'All caught up.'}</p>
       ) : (
         <ul className="list task-list">
-          {tasks.map((t) => (
-            <TaskRow key={t.id} task={t} course={t.courseId ? courseById.get(t.courseId) : undefined} now={now} removable />
-          ))}
+          <AnimatePresence initial={false}>
+            {tasks.map((t) => (
+              <TaskRow key={t.id} task={t} course={t.courseId ? courseById.get(t.courseId) : undefined} now={now} removable />
+            ))}
+          </AnimatePresence>
         </ul>
       )}
     </Card>
