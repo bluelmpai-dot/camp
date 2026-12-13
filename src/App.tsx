@@ -4,6 +4,7 @@ import { useShortcuts } from './app/shortcuts'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { ToastProvider } from './components/feedback/ToastProvider'
 import { SoundProvider } from './features/sound/SoundProvider'
+import { AuthGate } from './features/auth/AuthGate'
 import { Header, PageGreeting } from './components/Header'
 import { toISODate } from './domain/time'
 import { AddSheet } from './features/add/AddSheet'
@@ -47,7 +48,9 @@ export function App({ teamsClient, googleClient, outlookClient, accountClients }
         <ConnectionsProvider teamsClient={teams} googleClient={google} outlookClient={outlook}>
           <ToastProvider>
             <SoundProvider>
-              <Shell />
+              <AuthGate>
+                <Shell />
+              </AuthGate>
             </SoundProvider>
           </ToastProvider>
         </ConnectionsProvider>

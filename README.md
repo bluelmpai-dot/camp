@@ -28,9 +28,26 @@ npm run coverage   # coverage report
 npm run build      # type-check + production build
 ```
 
-## Account
+## Sign-up first
 
-The profile button at the bottom of the side bar opens **Settings → Account**, with exactly two ways in:
+Everyone creates a CAMP account (or signs in) before the board and the first-run guide open. The welcome screen offers:
+
+- **Continue with Google**, or
+- **email and password**, confirmed with a 6-digit code sent to that email. Signing in on a new device may ask for a code too.
+
+Accounts run on [Clerk](https://clerk.com), installed from the Vercel Marketplace, which sets `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` (public) and `CLERK_SECRET_KEY` (server-only, never sent to the browser) on the Vercel project. Only the publishable key is exposed to the app (`envPrefix` in `vite.config.ts`). For local work, pull it with:
+
+```bash
+vercel env pull .env.development.local --environment development
+```
+
+Without the key there is no sign-up screen and the board opens as before. Google returns to `/sso-callback`, which `vercel.json` serves from the app. The board itself still lives only in this browser; the account is for signing in. Settings → Account shows who is signed in and signs out.
+
+The Clerk instance is a development instance (`pk_test_`, a "development keys" note in the console, usage limits). Production mode needs your own domain, set up in the Clerk dashboard.
+
+## Older profile sign-in
+
+Without Clerk configured, the profile button at the bottom of the side bar opens **Settings → Account**, with exactly two ways in:
 
 - **Continue with Google**: Gmail, or a work or school Google account.
 - **Continue with Microsoft**: Outlook, or a work or school Microsoft 365 account.

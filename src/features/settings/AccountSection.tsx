@@ -1,6 +1,8 @@
 import { Icon, type IconName } from '../../components/ui/Icon'
 import { initialOf, PROVIDER_LABEL, type AccountProvider } from '../../integrations/account/account'
 import { useAccount } from '../../integrations/account/AccountProvider'
+import type { AuthApi, AuthUser } from '../auth/auth'
+import { useAuthGate } from '../auth/AuthContext'
 import { SettingsSection } from './SettingsSection'
 
 interface Option {
@@ -89,7 +91,38 @@ function SignedIn() {
   )
 }
 
+const METHOD_LABEL: Readonly<Record<AuthUser['method'], string>> = { email: 'email and password', google: 'Google' }
+
+/** The CAMP account everyone signs in with before the board opens. */
+function CampAccount({ auth }: { readonly auth: AuthApi }) {
+  const user = auth.user
+  return (
+    <SettingsSection id="account" description="The account you sign in to CAMP with. Your board itself stays on this device.">
+      {user && (
+        <div className="account-card">
+          <span className="account-avatar account-avatar-lg" aria-hidden="true">
+            {initialOf(user)}
+          </span>
+          <div className="row-main">
+            {user.name && <p className="t-body account-name">{user.name}</p>}
+            <p className="t-caption">{user.email}</p>
+            <p className="t-caption">Signed in with {METHOD_LABEL[user.method]}</p>
+          </div>
+          <button type="button" className="btn btn-secondary pressable" onClick={() => void auth.signOut()}>
+            Sign out
+          </button>
+        </div>
+      )}
+    </SettingsSection>
+  )
+}
+
 export function AccountSection() {
+  const auth = useAuthGate()
+  return auth ? <CampAccount auth={auth} /> : <ProfileAccount />
+}
+
+function ProfileAccount() {
   const { account, error } = useAccount()
   return (
     <SettingsSection id="account" description="Sign in so CAMP knows who you are. It only reads your name and email.">

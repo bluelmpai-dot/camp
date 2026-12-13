@@ -1,6 +1,7 @@
 import { Icon } from '../../components/ui/Icon'
 import { initialOf } from '../../integrations/account/account'
 import { useAccount } from '../../integrations/account/AccountProvider'
+import { useAuthGate } from '../auth/AuthContext'
 
 interface Props {
   /** True while the Settings page is open, so the foot reads as the current place. */
@@ -13,7 +14,10 @@ interface Props {
  * sign-in; either way it opens the Account part of Settings.
  */
 export function ProfileFoot({ current, onOpen }: Props) {
-  const { account } = useAccount()
+  const auth = useAuthGate()
+  const profile = useAccount().account
+  // Signed in to CAMP itself wins over the older Google or Microsoft profile
+  const account = auth?.user ?? profile
   const name = account ? account.name || account.email : ''
   return (
     <div className="side-nav-foot">
