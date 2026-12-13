@@ -3,6 +3,7 @@ import { usePages } from './app/usePages'
 import { useShortcuts } from './app/shortcuts'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { ToastProvider } from './components/feedback/ToastProvider'
+import { SoundProvider } from './features/sound/SoundProvider'
 import { Header, PageGreeting } from './components/Header'
 import { toISODate } from './domain/time'
 import { AddSheet } from './features/add/AddSheet'
@@ -45,7 +46,9 @@ export function App({ teamsClient, googleClient, outlookClient, accountClients }
       <AccountProvider clients={accounts}>
         <ConnectionsProvider teamsClient={teams} googleClient={google} outlookClient={outlook}>
           <ToastProvider>
-            <Shell />
+            <SoundProvider>
+              <Shell />
+            </SoundProvider>
           </ToastProvider>
         </ConnectionsProvider>
       </AccountProvider>

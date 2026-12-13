@@ -4,6 +4,7 @@ import { Segmented } from '../../components/ui/Segmented'
 import { useGoogleCalendar, useOutlook, useTeams } from '../../integrations/ConnectionsProvider'
 import { useTheme } from '../../theme/ThemeProvider'
 import type { ThemePreference } from '../../theme/theme'
+import { SoundToggle } from '../sound/SoundToggle'
 import { StylePicker } from './StylePicker'
 import { ConnectionCard } from './ConnectionCard'
 import { SettingsSection } from './SettingsSection'
@@ -22,7 +23,7 @@ export function AppearanceSection() {
   return (
     <SettingsSection
       id="appearance"
-      description="Pick a style, then light or dark. System follows your device, including dark mode at night."
+      description="Pick a style, then light or dark, and whether clicks make a sound. System follows your device, including dark mode at night."
     >
       <StylePicker />
       <div className="appearance-mode">
@@ -34,6 +35,7 @@ export function AppearanceSection() {
           label="Appearance"
         />
       </div>
+      <SoundToggle />
     </SettingsSection>
   )
 }

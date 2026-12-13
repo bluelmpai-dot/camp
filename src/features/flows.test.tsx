@@ -888,6 +888,18 @@ describe('feedback and undo', () => {
   })
 })
 
+describe('click sound', () => {
+  it('has an on/off switch under Appearance', async () => {
+    const user = userEvent.setup()
+    window.history.replaceState(null, '', '/#/settings/appearance')
+    renderApp()
+    const sound = await screen.findByRole('group', { name: 'Click sound' })
+    expect(within(sound).getByRole('button', { name: 'On' })).toHaveAttribute('aria-pressed', 'true')
+    await user.click(within(sound).getByRole('button', { name: 'Off' }))
+    expect(within(sound).getByRole('button', { name: 'Off' })).toHaveAttribute('aria-pressed', 'true')
+  })
+})
+
 describe('guided tour', () => {
   it('walks a first-time visitor through CAMP one step at a time and does not come back', async () => {
     window.localStorage.removeItem(TOUR_KEY)
