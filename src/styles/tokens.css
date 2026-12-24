@@ -29,6 +29,9 @@
   --accent-hover: #363636;
   --accent-wash: rgba(0, 0, 0, 0.06);
 
+  /* The mountain in the logo: teal on light, lime green on dark, so it stands out on both */
+  --logo: #127884;
+
   /* Flat shape colours. Text on 1–4 is always --shape-ink; 5 is too dark for it, so it carries none. */
   --shape-1: #39e75a;
   --shape-2: #2fbd87;
@@ -112,6 +115,7 @@
   --ink-3: #a0a0a0;
   --ink-on-fill: #151515;
 
+  --logo: #39e75a;
   --accent: #ffffff;
   --accent-hover: #dcdcdc;
   --accent-wash: rgba(255, 255, 255, 0.08);

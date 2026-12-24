@@ -46,6 +46,7 @@
 
 /* The mountains sit on the same baseline as the name, a touch taller than its capitals */
 .brand-mark {
+  color: var(--logo);
   display: block;
   height: 1.25rem;
   width: auto;

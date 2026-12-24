@@ -1,7 +1,7 @@
 /**
  * The CAMP logo: a mountain-range mark beside the name. The mark is traced from
- * the supplied artwork as one polygon with no background, and fills with the
- * text colour, so it follows light and dark mode on its own.
+ * the supplied artwork as one polygon with no background, and fills with
+ * --logo, which has its own step for light, dark and each style.
  * scripts/brand/mountain.swift draws the same outline for the tab icons.
  */
 export const MOUNTAIN = {

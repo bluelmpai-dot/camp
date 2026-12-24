@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Rebuilds the browser-tab and home-screen icons from the CAMP mountain
 # (macOS only: needs swiftc). The outline is read from src/components/Logo.tsx,
-# so the icons always match the logo in the top bar.
+# so the icons always match the logo in the sidebar.
 #
 #   npm run icons
 #
 # Writes:
-#   public/favicon.svg             tab icon for current browsers: the mountain on a dark rounded square
+#   public/favicon.svg             tab icon for current browsers: the green mountain on a dark rounded square
 #   public/favicon.png             64px tab icon, same design (PNG fallback)
 #   public/favicon.ico             32px tab icon for /favicon.ico, which Safari and older browsers ask for first
 #   public/apple-touch-icon.png    180px home-screen icon, same design
@@ -44,7 +44,7 @@ cat >"$PUBLIC/favicon.svg" <<SVG
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
   <rect width="100" height="100" rx="22" fill="#1b1b1b"/>
   <svg x="15" y="$MARK_Y" width="70" height="$MARK_H" viewBox="$VIEWBOX">
-    <polygon points="$POINTS" fill="#f6f6f5"/>
+    <polygon points="$POINTS" fill="#39e75a"/>
   </svg>
 </svg>
 SVG

@@ -5,7 +5,7 @@ import UniformTypeIdentifiers
 
 // Usage: mountain <out.png> <size> "<viewBox>" "<points>"
 // Draws the CAMP mountain (an SVG polygon: "x,y x,y …" inside "minX minY width height")
-// in a light ink, centred on a dark rounded square, as a PNG of size × size pixels.
+// in lime green, centred on a dark rounded square, as a PNG of size × size pixels.
 let args = CommandLine.arguments
 guard args.count == 5, let size = Int(args[2]), size > 0 else {
   fputs("usage: mountain <out.png> <size> \"<viewBox>\" \"<points>\"\n", stderr)
@@ -20,7 +20,7 @@ guard box.count == 4, box[2] > 0, box[3] > 0, points.count >= 3, points.allSatis
 }
 
 let BG: (CGFloat, CGFloat, CGFloat) = (0x1b / 255.0, 0x1b / 255.0, 0x1b / 255.0)
-let FG: (CGFloat, CGFloat, CGFloat) = (0xf6 / 255.0, 0xf6 / 255.0, 0xf5 / 255.0)
+let FG: (CGFloat, CGFloat, CGFloat) = (0x39 / 255.0, 0xe7 / 255.0, 0x5a / 255.0)
 /** Corner radius and mark width, as shares of the tile. */
 let CORNER = 0.22, MARK_WIDTH = 0.7
 
