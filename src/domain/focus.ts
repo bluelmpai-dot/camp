@@ -2,7 +2,7 @@ import type { Settings, TaskKind } from './types'
 
 /**
  * Who CAMP is set up for. It changes words and hides what doesn't apply
- * (grades and courses are only for people who study); the board stays the same.
+ * (classes and courses are only for people who study); the board stays the same.
  */
 export const FOCUSES = ['study', 'work', 'both', 'life'] as const
 export type Focus = (typeof FOCUSES)[number]
@@ -21,7 +21,7 @@ export const isFocus = (v: unknown): v is Focus => FOCUSES.includes(v as Focus)
 
 export const focusOf = (settings: Settings): Focus => settings.focus ?? LEGACY_FOCUS
 
-/** Courses, grades and the class wording only show for people who study. */
+/** Courses and the class wording only show for people who study. */
 export const studies = (focus: Focus): boolean => focus === 'study' || focus === 'both'
 
 /** The second nav group: what you spend the day on. */

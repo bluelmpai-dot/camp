@@ -13,9 +13,11 @@ import {
   lastNDays,
   nextMilestone,
   perfectDayStreak,
+  SLEEP_WINDOW_DAYS,
   sleepSeries,
 } from '../../domain/wellbeing'
 import { useStore } from '../../state/StoreProvider'
+import { useEdit } from '../edit/EditContext'
 
 const WINDOW_DAYS = 7
 const MAX_HABIT_NAME = 40
@@ -241,14 +243,20 @@ export function HabitsTile({ today }: { today: string }) {
 
 export function SleepTile({ today }: { today: string }) {
   const { state } = useStore()
-  const series = sleepSeries(state.logs, today, WINDOW_DAYS)
+  const edit = useEdit()
+  const series = sleepSeries(state.logs, today, SLEEP_WINDOW_DAYS)
   const avg = average(series.map((p) => p.hours))
   return (
     <Card
       area="sleep"
       icon="moon"
       title="Sleep"
-      caption={avg === null ? 'Log a night to start' : `Averaging ${avg.toFixed(1)}h over ${WINDOW_DAYS} nights`}
+      caption={avg === null ? 'Log a night to start' : `Averaging ${avg.toFixed(1)}h over ${SLEEP_WINDOW_DAYS} nights`}
+      action={
+        <button type="button" className="icon-btn subtle neutral pressable" aria-label="Edit sleep" onClick={() => edit({ kind: 'sleep' })}>
+          <Icon name="pencil" size={15} />
+        </button>
+      }
     >
       <SleepChart series={series} goalHours={state.settings.sleepGoalHours} today={today} />
     </Card>

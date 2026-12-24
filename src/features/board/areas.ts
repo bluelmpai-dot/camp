@@ -2,17 +2,19 @@ import type { Topic } from '../../domain/types'
 
 /** Named grid areas of the bento board. Each tile claims exactly one. */
 export type TileArea =
-  'brief' | 'next' | 'due' | 'mail' | 'budget' | 'sched' | 'week' | 'tasks' | 'grades' | 'spend' | 'recent' | 'sleep' | 'checkin' | 'habits'
+  'brief' | 'next' | 'due' | 'mail' | 'budget' | 'sched' | 'week' | 'tasks' | 'spend' | 'recent' | 'sleep' | 'checkin' | 'habits'
 
 const TOPIC_AREA: Record<Topic, TileArea> = {
   overview: 'brief',
   tasks: 'tasks',
   exams: 'tasks',
-  grades: 'grades',
   budget: 'budget',
   sleep: 'sleep',
   habits: 'habits',
 }
+
+/** Opens the page a tile lives on and lands on it. */
+export type OpenTile = (area: TileArea) => void
 
 export const areaForTopic = (topic: Topic): TileArea => TOPIC_AREA[topic]
 

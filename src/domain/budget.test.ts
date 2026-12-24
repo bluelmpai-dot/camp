@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Expense } from './types'
-import { budgetSummary, spendByCategory, weekExpenses, formatMoney } from './budget'
+import { budgetSummary, spendByCategory, spendByDay, weekExpenses, formatMoney } from './budget'
 
 function e(id: string, date: string, amount: number, category: Expense['category'] = 'Food'): Expense {
   return { id, date, amount, category, note: '' }
@@ -66,5 +66,13 @@ describe('formatMoney', () => {
 
   it('falls back to the plain code for an unknown currency', () => {
     expect(formatMoney(5, 'not-a-code')).toBe('5.00 not-a-code')
+  })
+})
+
+describe('spendByDay', () => {
+  it('gives every day of the week, Monday first, and leaves other weeks out', () => {
+    const days = spendByDay([e('a', '2026-12-07', 4.1), e('b', '2026-12-07', 2.2), e('c', '2026-12-06', 9)], '2026-12-09')
+    expect(days.map((d) => d.date)).toEqual([7, 8, 9, 10, 11, 12, 13].map((d) => `2026-12-${String(d).padStart(2, '0')}`))
+    expect(days.map((d) => d.value)).toEqual([6.3, 0, 0, 0, 0, 0, 0])
   })
 })

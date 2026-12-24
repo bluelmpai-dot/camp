@@ -29,7 +29,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   {
     id: 'nav',
     title: 'Find your way',
-    body: 'Every part of your board has a place here, grouped by what it is for. Pick one to jump straight to it.',
+    body: 'Today, study, money and wellbeing each have their own page. Pick one to open it.',
     targets: ['.side-nav', '.tab-bar'],
   },
   {

@@ -43,6 +43,6 @@ describe('useRoute page transitions', () => {
       window.dispatchEvent(new PopStateEvent('popstate'))
     })
     expect(start).toHaveBeenCalledOnce()
-    expect(result.current.route.page).toBe('dashboard')
+    expect(result.current.route.page).toBe('today')
   })
 })

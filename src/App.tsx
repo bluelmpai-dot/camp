@@ -6,10 +6,11 @@ import { ErrorBoundary } from './components/ErrorBoundary'
 import { ToastProvider } from './components/feedback/ToastProvider'
 import { SoundProvider } from './features/sound/SoundProvider'
 import { AuthGate } from './features/auth/AuthGate'
-import { Header, PageGreeting } from './components/Header'
+import { greeting, Header, PageIntro } from './components/Header'
 import { toISODate } from './domain/time'
 import { AddSheet } from './features/add/AddSheet'
 import type { AddKind } from './features/add/addKinds'
+import { EditProvider } from './features/edit/EditProvider'
 import { Board } from './features/board/Board'
 import { SideNav, TabBar } from './features/nav/SectionNav'
 import { OnboardingTour } from './features/onboarding/OnboardingTour'
@@ -73,12 +74,13 @@ function Shell() {
   // First visit: the guide opens as soon as someone arrives; replayable from Settings or search.
   const [tourOpen, setTourOpen] = useState(() => !readTourDone())
   const onSettingsPage = pages.route.page === 'settings'
-  const showTour = tourOpen && !onSettingsPage
-  // A first visit through a link to Settings still starts on the board, where the guide points.
+  const onToday = pages.route.page === 'today'
+  const showTour = tourOpen && onToday
+  // A first visit through a link to another page still starts on Today, where the guide points.
   const { goHome } = pages
   useEffect(() => {
-    if (tourOpen && onSettingsPage) goHome()
-  }, [tourOpen, onSettingsPage, goHome])
+    if (tourOpen && !onToday) goHome()
+  }, [tourOpen, onToday, goHome])
 
   const openAdd = useCallback((kind: AddKind) => {
     setLastAddKind(kind)
@@ -119,21 +121,30 @@ function Shell() {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <Header onSearch={toggleSearch} onAdd={addLast} onSettings={() => pages.openSettings()} />
       <div className="shell">
-        <SideNav active={pages.active} onJump={pages.jump} settingsOpen={onSettingsPage} onProfile={() => pages.openSettings('account')} />
+        <div className="sidebar">
+          <Header onSearch={toggleSearch} onAdd={addLast} onSettings={() => pages.openSettings()} />
+          <SideNav
+            active={pages.active}
+            onOpen={pages.openPage}
+            settingsOpen={onSettingsPage}
+            onProfile={() => pages.openSettings('account')}
+          />
+        </div>
         {pages.route.page === 'settings' ? (
           <SettingsPage current={pages.route.section} onSection={pages.openSettings} onBack={pages.goHome} onTour={startTour} />
         ) : (
           <main id="main" className="page">
-            <PageGreeting now={now} name={state.settings.name} />
-            <ErrorBoundary label="the dashboard">
-              <Board now={now} onAdd={openAdd} />
+            <PageIntro now={now} title={onToday ? greeting(now, state.settings.name) : pages.title} page={pages.route.page} />
+            <ErrorBoundary key={pages.route.page} label="this page">
+              <EditProvider today={toISODate(now)}>
+                <Board page={pages.route.page} now={now} onAdd={openAdd} onOpen={pages.openTile} />
+              </EditProvider>
             </ErrorBoundary>
           </main>
         )}
       </div>
-      <TabBar active={pages.active} onJump={pages.jump} />
+      <TabBar active={pages.active} onOpen={pages.openPage} />
       <AddSheet open={addKind !== null} initialKind={addKind ?? lastAddKind} today={toISODate(now)} onClose={closeAdd} />
       <AnimatePresence>{searchOpen && <CommandSearch key="search" items={items} onDismiss={dismissSearch} onRun={run} />}</AnimatePresence>
       {showTour && <OnboardingTour onDone={finishTour} />}

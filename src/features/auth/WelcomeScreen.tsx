@@ -86,34 +86,36 @@ export function WelcomeScreen({ auth, onNamed }: Props) {
 
   return (
     <main className="welcome" id="main">
-      <WelcomeIntro />
-      <section className="auth-card" aria-labelledby="auth-title">
-        {!verifying && <Segmented options={MODE_LABELS} value={labelOf(mode)} onChange={(l) => switchMode(modeOf(l))} label="Account" />}
-        <h2 className="auth-title" id="auth-title" tabIndex={-1} ref={heading}>
-          {TITLES[step]}
-        </h2>
-        {verifying ? (
-          <VerifyCodeForm
-            email={draft.email.trim()}
-            onVerify={verify}
-            onResend={mode === 'signUp' ? auth.resendSignUpCode : undefined}
-            onBack={() => setVerifying(false)}
-          />
-        ) : (
-          <>
-            <GoogleButton busy={googleBusy} onClick={() => void google()} />
-            {googleError && (
-              <p className="field-error" role="alert">
-                {googleError}
+      <div className="welcome-card">
+        <WelcomeIntro />
+        <section className="auth-card" aria-labelledby="auth-title">
+          {!verifying && <Segmented options={MODE_LABELS} value={labelOf(mode)} onChange={(l) => switchMode(modeOf(l))} label="Account" />}
+          <h2 className="auth-title" id="auth-title" tabIndex={-1} ref={heading}>
+            {TITLES[step]}
+          </h2>
+          {verifying ? (
+            <VerifyCodeForm
+              email={draft.email.trim()}
+              onVerify={verify}
+              onResend={mode === 'signUp' ? auth.resendSignUpCode : undefined}
+              onBack={() => setVerifying(false)}
+            />
+          ) : (
+            <>
+              <GoogleButton busy={googleBusy} onClick={() => void google()} />
+              {googleError && (
+                <p className="field-error" role="alert">
+                  {googleError}
+                </p>
+              )}
+              <p className="auth-divider">
+                <span>or with email</span>
               </p>
-            )}
-            <p className="auth-divider">
-              <span>or with email</span>
-            </p>
-            <CredentialsForm mode={mode} draft={draft} onChange={setDraft} onSubmit={submit} onVerify={() => setVerifying(true)} />
-          </>
-        )}
-      </section>
+              <CredentialsForm mode={mode} draft={draft} onChange={setDraft} onSubmit={submit} onVerify={() => setVerifying(true)} />
+            </>
+          )}
+        </section>
+      </div>
     </main>
   )
 }

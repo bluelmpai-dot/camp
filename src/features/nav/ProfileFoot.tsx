@@ -35,7 +35,6 @@ export function ProfileFoot({ current, onOpen }: Props) {
           <span className="profile-foot-name">{account ? name : 'Sign in'}</span>
           <span className="profile-foot-detail">{account ? account.email : 'Google or Microsoft'}</span>
         </span>
-        <Icon name="gear" size={15} className="profile-foot-gear" />
       </button>
     </div>
   )

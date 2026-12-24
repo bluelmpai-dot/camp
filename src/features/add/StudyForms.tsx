@@ -1,21 +1,43 @@
 import { SelectField, TextField } from '../../components/ui/Field'
 import { defaultTaskKind, focusOf, studies, TASK_PLACEHOLDER, taskKindsFor } from '../../domain/focus'
+import type { Course, Task } from '../../domain/types'
 import { useStore } from '../../state/StoreProvider'
-import { FormActions, type FormProps } from './FormActions'
+import { formCopy, FormActions, type FormProps } from './FormActions'
 import { useFields } from './useFields'
-import { validateAssessment, validateCourse, validateTask } from './validation'
+import { validateCourse, validateTask } from './validation'
 
-export function TaskForm({ today, onDone, onSaved }: FormProps) {
+const DATE_LENGTH = 10
+const TIME_START = 11
+const TIME_END = 16
+
+const taskFields = (t: Task | undefined, today: string, kind: string) =>
+  t
+    ? {
+        title: t.title,
+        courseId: t.courseId ?? '',
+        kind: t.kind,
+        date: t.due.slice(0, DATE_LENGTH),
+        time: t.due.slice(TIME_START, TIME_END),
+      }
+    : { title: '', courseId: '', kind, date: today, time: '23:59' }
+
+export function TaskForm({ editing, today, onDone, onSaved }: FormProps<Task>) {
   const { state, dispatch } = useStore()
   const focus = focusOf(state.settings)
-  const { bind, submit } = useFields({ title: '', courseId: '', kind: defaultTaskKind(focus), date: today, time: '23:59' })
+  const { bind, submit } = useFields(taskFields(editing, today, defaultTaskKind(focus)))
+  const kinds = taskKindsFor(focus)
+  // An edited task keeps its kind even if this focus doesn't list it
+  const kindOptions = editing && !kinds.includes(editing.kind) ? [...kinds, editing.kind] : kinds
+  const save = (task: Task) => {
+    // Editing keeps what the form doesn't show: whether it's done, and where it came from
+    dispatch(
+      editing ? { type: 'task/update', task: { ...editing, ...task, id: editing.id, done: editing.done } } : { type: 'task/add', task },
+    )
+    onSaved(formCopy(editing, '', `Added "${task.title}"`).saved)
+  }
 
   return (
-    <form
-      className="form"
-      noValidate
-      onSubmit={submit(validateTask, (task) => (dispatch({ type: 'task/add', task }), onSaved(`Added "${task.title}"`)))}
-    >
+    <form className="form" noValidate onSubmit={submit(validateTask, save)}>
       <TextField label="What needs doing?" placeholder={TASK_PLACEHOLDER[focus]} autoComplete="off" {...bind('title')} />
       <div className="form-grid">
         {studies(focus) && (
@@ -29,78 +51,36 @@ export function TaskForm({ today, onDone, onSaved }: FormProps) {
           </SelectField>
         )}
         <SelectField label="Type" {...bind('kind')}>
-          {taskKindsFor(focus).map((k) => (
+          {kindOptions.map((k) => (
             <option key={k}>{k}</option>
           ))}
         </SelectField>
         <TextField label="Due date" type="date" {...bind('date')} />
         <TextField label="Due time" type="time" {...bind('time')} />
       </div>
-      <FormActions submitLabel="Add task" onCancel={onDone} />
+      <FormActions submitLabel={formCopy(editing, 'Add task', '').submit} onCancel={onDone} />
     </form>
   )
 }
 
-export function GradeForm({ onDone, onSaved }: FormProps) {
+export function CourseForm({ editing, onDone, onSaved }: FormProps<Course>) {
   const { state, dispatch } = useStore()
-  const { bind, submit } = useFields({ courseId: state.courses[0]?.id ?? '', title: '', weight: '', score: '' })
-
-  if (state.courses.length === 0) return <p className="empty">Add a course first, then record its marks.</p>
+  const { bind, submit } = useFields({ code: editing?.code ?? '', name: editing?.name ?? '' })
+  const save = (course: Course) => {
+    // Editing keeps the course's colour, so its classes and tasks keep matching
+    dispatch(
+      editing ? { type: 'course/update', course: { ...editing, code: course.code, name: course.name } } : { type: 'course/add', course },
+    )
+    onSaved(formCopy(editing, '', `Added ${course.code}`).saved)
+  }
 
   return (
-    <form
-      className="form"
-      noValidate
-      onSubmit={submit(
-        (v) => validateAssessment(v, state),
-        (assessment) => (dispatch({ type: 'assessment/add', assessment }), onSaved('Grade added')),
-      )}
-    >
-      <SelectField label="Course" {...bind('courseId')}>
-        {state.courses.map((c) => (
-          <option key={c.id} value={c.id}>
-            {c.code} — {c.name}
-          </option>
-        ))}
-      </SelectField>
-      <TextField label="Assessment" placeholder="e.g. Quiz 3" autoComplete="off" {...bind('title')} />
-      <div className="form-grid">
-        <TextField label="Weight (% of final grade)" type="number" inputMode="decimal" min={0} max={100} step="any" {...bind('weight')} />
-        <TextField
-          label="Score (%) — blank if not marked"
-          type="number"
-          inputMode="decimal"
-          min={0}
-          max={100}
-          step="any"
-          {...bind('score')}
-        />
-      </div>
-      <FormActions submitLabel="Save mark" onCancel={onDone} />
-    </form>
-  )
-}
-
-export function CourseForm({ onDone, onSaved }: FormProps) {
-  const { state, dispatch } = useStore()
-  const { bind, submit } = useFields({ code: '', name: '', credits: '3', target: '80' })
-
-  return (
-    <form
-      className="form"
-      noValidate
-      onSubmit={submit(
-        (v) => validateCourse(v, state.courses),
-        (course) => (dispatch({ type: 'course/add', course }), onSaved(`Added ${course.code}`)),
-      )}
-    >
+    <form className="form" noValidate onSubmit={submit((v) => validateCourse(v, state.courses, editing?.id), save)}>
       <div className="form-grid">
         <TextField label="Code" placeholder="e.g. BIO110" autoComplete="off" {...bind('code')} />
-        <TextField label="Credits" type="number" inputMode="decimal" min={0} step="0.5" {...bind('credits')} />
-        <TextField className="full" label="Course name" placeholder="e.g. Cell Biology" {...bind('name')} />
-        <TextField className="full" label="Target grade (%)" type="number" inputMode="numeric" min={1} max={100} {...bind('target')} />
+        <TextField label="Course name" placeholder="e.g. Cell Biology" {...bind('name')} />
       </div>
-      <FormActions submitLabel="Add course" onCancel={onDone} />
+      <FormActions submitLabel={formCopy(editing, 'Add course', '').submit} onCancel={onDone} />
     </form>
   )
 }

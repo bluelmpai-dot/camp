@@ -1,13 +1,13 @@
 # CAMP
 
-A single bento board — one canvas of tiles, each sized by how much it matters — that keeps your days on track, whether you study, work or both. It answers the questions you ask every day:
+Four pages of bento tiles — Today, Work & study, Money and Wellbeing, each tile sized by how much it matters — that keep your days on track, whether you study, work or both. It answers the questions you ask every day:
 
 | Question | Tile |
 | --- | --- |
-| Is anything on fire? What should I do first? | **Briefing** (the hero tile) — ranked alerts (overdue work, upcoming exams, overspending, grades below target, low sleep, habits about to break). Click one and the tile with the detail lights up |
+| Is anything on fire? What should I do first? | **Briefing** (the hero tile) — ranked alerts (overdue work, upcoming exams, overspending, low sleep, habits about to break). Click one and the tile with the detail lights up |
 | What's next, and where? | **Up next** + **Schedule** — live "Now / Next" countdown; any day's classes and events |
 | What does my week look like? | **Timetable** — Mon–Fri time grid (weekends appear when busy), coloured by course, with a now-line; click a class to open that day in **Schedule** |
-| Am I on top of my work? | **Due in 48h**, **Tasks**, and for students **Grades** — every deadline, plus weighted course averages, letter grades, term GPA and the score you need on remaining work to hit your target |
+| Am I on top of my work? | **Due in 48h**, **Tasks** — every deadline, soonest first |
 | Can I afford this? | **Budget**, **Where it went**, **Recent spending** — weekly budget with pace marker, per-day allowance, spending by category, recent expenses |
 | Am I looking after myself? | **Sleep**, **Daily check-in**, **Daily tasks** — 7-night sleep chart vs. goal, 10-second daily check-in (sleep, water, exercise, mood), and daily tasks with streaks: current, best-ever, next milestone, a warning when today is still open, and a "perfect days" streak for days everything got done |
 
@@ -16,7 +16,7 @@ It opens with sample data — use **Settings → Start empty** to begin with you
 
 On the first visit a short guide walks through the board one step at a time (welcome, briefing, navigation, Add, search, settings); replay it from **Settings → About** or by searching for "tour".
 
-**Settings → Preferences → I use CAMP for** sets who the board is for: *Studying*, *Work*, *Work and study* or *Everyday life*. It changes the wording (Assignments, Tasks or To-dos; Study, Work or Plans) and shows grades, courses and classes only to people who study.
+**Settings → Preferences → I use CAMP for** sets who the board is for: *Studying*, *Work*, *Work and study* or *Everyday life*. It changes the wording (Assignments, Tasks or To-dos; Study, Work or Plans) and shows courses and classes only to people who study.
 
 ## Run it
 
@@ -52,7 +52,7 @@ Without Clerk configured, the profile button at the bottom of the side bar opens
 - **Continue with Google**: Gmail, or a work or school Google account.
 - **Continue with Microsoft**: Outlook, or a work or school Microsoft 365 account.
 
-Signing in reads only your name and email (Google: `openid email profile`, and the token is revoked straight after; Microsoft: `User.Read`). CAMP keeps the name, email and provider in this browser, uses your first name in the greeting, and shows your initial in the top bar. Signing out keeps your dashboard data. Each option uses the same client ID as the Google Calendar or Microsoft setup below; until that's set, the option shows as not set up.
+Signing in reads only your name and email (Google: `openid email profile`, and the token is revoked straight after; Microsoft: `User.Read`). CAMP keeps the name, email and provider in this browser, uses your first name in the greeting, and shows your initial in the sidebar. Signing out keeps your dashboard data. Each option uses the same client ID as the Google Calendar or Microsoft setup below; until that's set, the option shows as not set up.
 
 ## Outlook
 
@@ -88,7 +88,7 @@ Sign-in uses Google Identity Services (loaded only when you connect). Access is 
 
 ## Design
 
-Layout is CSS `grid-template-areas`: 12 columns on desktop, 6 on tablet, 2 on phones. Tiles adapt to their own width with container queries (the budget goes side-by-side, habits go two-up), and the DOM order stays the reading order for keyboards and screen readers.
+Each page has its own address (`#/study`, `#/money`, `#/wellbeing`; Today is the root), so links, reloads and Back work. Layout is CSS `grid-template-areas` per page: 12 columns on desktop, 6 on tablet, 2 on phones. Tiles adapt to their own width with container queries (the budget goes side-by-side, habits go two-up), and the DOM order stays the reading order for keyboards and screen readers.
 
 
 Built on Apple's fluid-interface principles, translated for the web:
@@ -96,11 +96,11 @@ Built on Apple's fluid-interface principles, translated for the web:
 - **Instant response** — every control gives feedback on pointer-down (`:active` scale), no artificial delays.
 - **Springs, not keyframes** — sheets use critically damped springs (no overshoot), are interruptible, and enter/exit along the same path.
 - **Momentum projection** — drag a sheet by its handle and flick: dismissal uses the projected resting point (`v/1000 · d/(1−d)`), not the release point.
-- **Materials** — the header is a translucent layer content scrolls beneath, with a scroll-edge shadow instead of a hard divider.
+- **Materials** — on phones the header is a translucent layer content scrolls beneath, with a scroll-edge shadow instead of a hard divider.
 - **Typography** — system font; tracking tightens and leading drops as size grows.
 - **Accessibility** — honours `prefers-reduced-motion` (cross-fades), `prefers-reduced-transparency` (solid chrome) and `prefers-contrast`; status always pairs an icon with text; charts have keyboard-focusable marks and a screen-reader table.
 
-**Light and dark mode:** the sun/moon button in the header flips between them; **Settings → Appearance** offers System (follows your device, including automatic dark mode at night), Light or Dark. The choice is remembered on this device and applied before the first paint, so dark mode never flashes white, and switching cross-fades where the browser supports it.
+**Light and dark mode:** the sun/moon button in the sidebar flips between them; **Settings → Appearance** offers System (follows your device, including automatic dark mode at night), Light or Dark. The choice is remembered on this device and applied before the first paint, so dark mode never flashes white, and switching cross-fades where the browser supports it.
 
 Charts follow a validated categorical palette in fixed order (courses past the 8th fold into neutral grey, never cycled) with selected — not inverted — dark-mode steps.
 
@@ -108,7 +108,7 @@ Charts follow a validated categorical palette in fixed order (courses past the 8
 
 ```
 src/
-  domain/      pure logic: time, schedule, tasks, grades, budget, wellbeing, briefing, seed data
+  domain/      pure logic: time, schedule, tasks, budget, wellbeing, briefing, seed data
   state/       immutable reducer, validated localStorage persistence, store provider
   features/    board/ (grid areas + tile focus) and the tiles per domain (overview, today, study, money, wellbeing) + add/settings sheets
   components/  ui primitives (Sheet, Card, Meter, Field…) and charts

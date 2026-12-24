@@ -16,10 +16,11 @@ interface Props {
   readonly severity?: Severity
   readonly statusLabel?: string
   readonly onSelect: () => void
+  readonly children?: ReactNode
 }
 
 /** A small bento tile with one headline answer. Pressing it focuses the tile with the detail. */
-export function StatTile({ area, tone = 'default', question, icon, value, detail, severity, statusLabel, onSelect }: Props) {
+export function StatTile({ area, tone = 'default', question, icon, value, detail, severity, statusLabel, onSelect, children }: Props) {
   return (
     <button
       type="button"
@@ -42,6 +43,7 @@ export function StatTile({ area, tone = 'default', question, icon, value, detail
       </span>
       <span className="t-figure tabular stat-value">{value}</span>
       <span className="t-caption stat-detail">{detail}</span>
+      {children}
     </button>
   )
 }

@@ -26,29 +26,6 @@ describe('buildBriefing', () => {
     expect(alerts[0].title).toContain('Lab report')
   })
 
-  it('flags a course trending below target with the score needed', () => {
-    const state = makeState({
-      assessments: [
-        { id: 'a1', courseId: 'c1', title: 'Midterm', weight: 50, score: 70 },
-        { id: 'a2', courseId: 'c1', title: 'Final', weight: 50, score: null },
-      ],
-    })
-    const [alert] = buildBriefing(state, now)
-    expect(alert).toMatchObject({ severity: 'serious', topic: 'grades' })
-    expect(alert.detail).toContain('100%')
-  })
-
-  it('leaves grades out of the briefing for someone who does not study', () => {
-    const base = makeState({
-      assessments: [
-        { id: 'a1', courseId: 'c1', title: 'Midterm', weight: 50, score: 70 },
-        { id: 'a2', courseId: 'c1', title: 'Final', weight: 50, score: null },
-      ],
-    })
-    const alerts = buildBriefing({ ...base, settings: { ...base.settings, focus: 'work' } }, now)
-    expect(alerts.map((a) => a.topic)).not.toContain('grades')
-  })
-
   it('flags low sleep and habits about to break', () => {
     const state = makeState({
       logs: [

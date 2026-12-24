@@ -1,6 +1,8 @@
 import { addDays, DAYS_PER_WEEK, daysBetween, weekStart } from './time'
 import type { Expense, ExpenseCategory, ISODate, Severity } from './types'
 
+export const MAX_WEEKLY_BUDGET = 100_000
+
 /** Spending more than this multiple of the even daily pace counts as running hot. */
 export const PACE_TOLERANCE = 1.1
 
@@ -32,6 +34,15 @@ export function budgetSummary(expenses: readonly Expense[], weeklyBudget: number
 
   const status = remaining < 0 ? 'critical' : spent > paceAllowance * PACE_TOLERANCE ? 'warning' : 'good'
   return { spent, remaining, daysLeft, perDay, status }
+}
+
+/** What each day of this week cost, Monday first. Days still to come are zero. */
+export function spendByDay(expenses: readonly Expense[], today: ISODate): { readonly date: ISODate; readonly value: number }[] {
+  const start = weekStart(today)
+  return Array.from({ length: DAYS_PER_WEEK }, (_, i) => {
+    const date = addDays(start, i)
+    return { date, value: roundCents(expenses.filter((e) => e.date === date).reduce((sum, e) => sum + e.amount, 0)) }
+  })
 }
 
 export interface CategoryTotal {

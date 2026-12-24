@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from 'react'
 import { Icon } from '../../components/ui/Icon'
 import { StatusBadge } from '../../components/ui/StatusBadge'
 import type { Alert } from '../../domain/briefing'
-import { areaForTopic, focusTile } from '../board/areas'
+import { areaForTopic, type OpenTile } from '../board/areas'
 import { groupNumberOf } from '../nav/sections'
 
 const COLLAPSED_COUNT = 5
@@ -13,8 +13,8 @@ function headline(alerts: readonly Alert[]): string {
   return actionable === 1 ? '1 thing needs you' : `${actionable} things need you`
 }
 
-/** The hero tile: "what needs me, in what order?" Each item lights up the tile that holds its detail. */
-export function Briefing({ alerts }: { alerts: readonly Alert[] }) {
+/** The hero tile: "what needs me, in what order?" Each item opens the tile that holds its detail. */
+export function Briefing({ alerts, onOpen }: { alerts: readonly Alert[]; onOpen: OpenTile }) {
   const [expanded, setExpanded] = useState(false)
   const visible = expanded ? alerts : alerts.slice(0, COLLAPSED_COUNT)
   const hidden = alerts.length - visible.length
@@ -38,7 +38,7 @@ export function Briefing({ alerts }: { alerts: readonly Alert[] }) {
       <ul className="list briefing-list">
         {visible.map((alert) => (
           <li key={alert.id}>
-            <button type="button" className="briefing-item pressable" onClick={() => focusTile(areaForTopic(alert.topic))}>
+            <button type="button" className="briefing-item pressable" onClick={() => onOpen(areaForTopic(alert.topic))}>
               <StatusBadge severity={alert.severity} iconOnly size={18} />
               <span className="row-main">
                 <span className="t-body briefing-title">{alert.title}</span>

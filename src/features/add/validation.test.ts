@@ -1,14 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { makeState } from '../../test/fixtures'
-import {
-  nextColorSlot,
-  validateAssessment,
-  validateClass,
-  validateCourse,
-  validateEvent,
-  validateExpense,
-  validateTask,
-} from './validation'
+import { nextColorSlot, validateClass, validateCourse, validateEvent, validateExpense, validateTask } from './validation'
 
 describe('validateTask', () => {
   it('builds a task from valid input', () => {
@@ -63,35 +55,17 @@ describe('validateEvent and validateClass', () => {
   })
 })
 
-describe('validateAssessment', () => {
-  const state = makeState({ assessments: [{ id: 'a', courseId: 'c1', title: 'Mid', weight: 80, score: 70 }] })
-
-  it('accepts an ungraded item when the score is blank', () => {
-    const r = validateAssessment({ courseId: 'c1', title: 'Quiz', weight: '10', score: '' }, state)
-    expect(r.ok && r.value.score).toBeNull()
-  })
-
-  it('stops course weights going over 100%', () => {
-    const r = validateAssessment({ courseId: 'c1', title: 'Final', weight: '30', score: '' }, state)
-    expect(!r.ok && r.errors.weight).toContain('20%')
-  })
-
-  it('keeps scores between 0 and 100', () => {
-    expect(validateAssessment({ courseId: 'c2', title: 'X', weight: '10', score: '120' }, state).ok).toBe(false)
-  })
-})
-
 describe('validateCourse', () => {
   it('builds a course with the next free color slot', () => {
     const state = makeState()
-    const r = validateCourse({ code: 'art 101', name: 'Drawing', credits: '3', target: '80' }, state.courses)
-    expect(r.ok && r.value).toMatchObject({ code: 'ART 101', colorSlot: 2, credits: 3, targetPercent: 80 })
+    const r = validateCourse({ code: 'art 101', name: 'Drawing' }, state.courses)
+    expect(r.ok && r.value).toMatchObject({ code: 'ART 101', colorSlot: 2 })
   })
 
-  it('rejects duplicate codes and silly credits', () => {
+  it('rejects duplicate codes', () => {
     const state = makeState()
-    const r = validateCourse({ code: 'cs201', name: 'Again', credits: '40', target: '80' }, state.courses)
-    expect(!r.ok && Object.keys(r.errors).sort()).toEqual(['code', 'credits'])
+    const r = validateCourse({ code: 'cs201', name: 'Again' }, state.courses)
+    expect(!r.ok && Object.keys(r.errors)).toEqual(['code'])
   })
 
   it('folds courses past the eighth slot into a neutral color', () => {
@@ -104,5 +78,14 @@ describe('validateCourse', () => {
       targetPercent: 70,
     }))
     expect(nextColorSlot(courses)).toBe(8)
+  })
+})
+
+describe('validation when editing', () => {
+  const bio = { id: 'c1', code: 'BIO110', name: 'Cell Biology', credits: 3, colorSlot: 0, targetPercent: 80 }
+
+  it('lets a course keep its own code', () => {
+    const r = validateCourse({ code: 'bio110', name: 'Cell Biology II' }, [bio], 'c1')
+    expect(r.ok).toBe(true)
   })
 })

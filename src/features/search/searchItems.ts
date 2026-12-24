@@ -33,7 +33,7 @@ const sectionItems = ({ groups, sections }: NavModel): SearchItem[] =>
   sections.map((s) => ({
     id: `section:${s.id}`,
     label: s.label,
-    hint: `Dashboard · ${groups.find((g) => g.id === s.group)?.label ?? ''}`,
+    hint: groups.find((g) => g.id === s.group)?.label ?? '',
     keywords: 'go to jump section',
     icon: s.icon,
     target: { kind: 'section', id: s.id },
@@ -109,10 +109,10 @@ function dataItems(state: AppState, now: Date): SearchItem[] {
   const courses = (studies(focusOf(state.settings)) ? state.courses : []).map((c): SearchItem => ({
     id: `course:${c.id}`,
     label: `${c.code} ${c.name}`,
-    hint: 'Course · grades',
+    hint: 'Course',
     keywords: 'class course',
     icon: 'book',
-    target: { kind: 'section', id: 'grades' },
+    target: { kind: 'section', id: 'timetable' },
   }))
   const events = state.events
     .filter((e) => e.date >= today)

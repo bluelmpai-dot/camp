@@ -44,7 +44,7 @@ describe('theme preference', () => {
   it('applies the resolved theme to the document and the browser chrome colour', () => {
     applyTheme(document, 'dark')
     expect(document.documentElement.dataset.theme).toBe('dark')
-    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe('#101010')
+    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe('#222222')
     applyTheme(document, 'light')
     expect(document.documentElement.dataset.theme).toBe('light')
     expect(document.querySelectorAll('meta[name="theme-color"]')).toHaveLength(1)

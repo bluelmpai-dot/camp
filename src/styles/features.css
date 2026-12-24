@@ -1,23 +1,29 @@
 /* ---------- Page intro: date and greeting above the board ---------- */
 .page-intro {
-  margin-block-end: var(--space-5);
+  margin-block-end: var(--space-3);
   padding-inline: var(--space-2);
+}
+
+/* The dashboard's greeting shares its row with the shapes */
+.page-intro:has(.shape-range) {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
 }
 
 .page-intro-date {
   margin-block-end: var(--space-2);
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .page-intro-title {
-  font-family: var(--font-mono);
-  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.625rem);
+  font-family: var(--font-ui);
+  font-size: clamp(1.625rem, 1.2rem + 1.7vw, 2.75rem);
   line-height: 1.1;
   letter-spacing: -0.03em;
-  font-weight: 700;
+  font-weight: 600;
   text-wrap: balance;
 }
 
@@ -135,7 +141,7 @@
 /* ---------- Today ---------- */
 /* Weekly timetable: a time grid where position is time and colour is course */
 .tt {
-  --hour-h: 44px;
+  --hour-h: 48px;
   --gutter: 2.75rem;
   display: grid;
   gap: var(--space-2);
@@ -248,6 +254,7 @@
 
 .tt-block-title,
 .tt-block-meta {
+  flex: none;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -379,7 +386,7 @@
 
 .agenda-live {
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.02em;
   color: var(--accent);
   margin-bottom: 1px;
@@ -418,59 +425,28 @@
   text-decoration-color: var(--hairline-strong);
 }
 
-.gpa {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-3);
-  padding-bottom: var(--space-4);
-  margin-bottom: var(--space-2);
-  border-bottom: 0.5px solid var(--hairline);
-}
-
-.course-row {
-  display: grid;
-  gap: var(--space-2);
-  padding-block: var(--space-3);
-}
-
-.course-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.course-name {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.course-grade {
-  font-weight: 650;
-  font-size: 0.9375rem;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.35rem;
-}
-
-.course-letter {
-  font-size: 0.75rem;
-  font-weight: 700;
-  padding: 0.05rem 0.4rem;
-  border-radius: var(--radius-sm);
-  background: var(--surface-inset);
-  color: var(--ink-2);
-}
-
-.course-foot {
+/* ---------- Courses, under the timetable ---------- */
+.course-key {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1) var(--space-3);
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-.course-target {
-  margin-left: auto;
+.course-key > li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--surface-inset);
+}
+
+.course-key-code {
+  font-size: 0.8125rem;
+  font-weight: 600;
 }
 
 /* ---------- Money ---------- */
@@ -548,37 +524,6 @@
   .budget-remaining {
     font-size: 3.25rem;
   }
-}
-
-.category-bar {
-  display: grid;
-  grid-template-columns: 5.5rem 1fr auto;
-  align-items: center;
-  gap: var(--space-3);
-  padding-block: 0.6rem;
-}
-
-.category-bars > li + li {
-  border-top: 0;
-}
-
-.category-track {
-  height: 0.75rem;
-  border-radius: var(--radius-sm);
-  background: var(--surface-inset);
-  overflow: hidden;
-}
-
-.category-fill {
-  display: block;
-  height: 100%;
-  border-radius: 0;
-  background: var(--series-1);
-}
-
-.category-value {
-  min-width: 4.5rem;
-  text-align: right;
 }
 
 /* ---------- Wellbeing ---------- */
@@ -752,7 +697,7 @@
 
 .habit-name {
   margin: 0;
-  font-weight: 700;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
@@ -788,7 +733,7 @@
   background: var(--surface-inset);
   color: var(--ink-3);
   font-size: 1.0625rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.01em;
 }
 
@@ -869,7 +814,7 @@
   min-height: 2rem;
   padding-block: 0.25rem;
   font-size: 0.9375rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* "Deleted … · Undo": slides up once, then lapses */

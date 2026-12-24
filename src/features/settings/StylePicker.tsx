@@ -9,7 +9,7 @@ interface StyleOption {
 }
 
 export const STYLE_OPTIONS: readonly StyleOption[] = [
-  { id: 'camp', name: 'CAMP', detail: 'Greys and soft white, all mono' },
+  { id: 'camp', name: 'CAMP', detail: 'White tiles, bright shapes' },
   { id: 'blue', name: 'Blue', detail: 'Cool slate with a cobalt accent' },
   { id: 'pink', name: 'Pink', detail: 'Soft blush with a raspberry accent' },
 ]

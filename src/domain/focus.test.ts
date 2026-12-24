@@ -29,13 +29,11 @@ describe('focus', () => {
     expect(timetableTitle('work')).toBe('Weekly timetable')
   })
 
-  it('names the nav for the person and drops grades when they do not study', () => {
+  it('names the nav for the person', () => {
     const work = navModel('work')
     expect(work.groups.map((g) => g.label)).toEqual(['Today', 'Work', 'Money', 'Wellbeing'])
-    expect(work.sections.map((s) => s.id)).not.toContain('grades')
     expect(work.sections.find((s) => s.id === 'assignments')?.label).toBe(TASKS_LABEL.work)
     const study = navModel('study')
     expect(study.groups[1].label).toBe('Study')
-    expect(study.sections.map((s) => s.id)).toContain('grades')
   })
 })

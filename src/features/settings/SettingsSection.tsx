@@ -9,7 +9,7 @@ interface Props {
   readonly children: ReactNode
 }
 
-/** One ruled row of the Settings sheet: its name and a line of context on the left, the controls on the right. */
+/** One tile of the Settings page: its name and a line of context on the left, the controls on the right. */
 export function SettingsSection({ id, description, children }: Props) {
   const headingId = useId()
   return (

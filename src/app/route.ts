@@ -1,6 +1,9 @@
+import { NAV_GROUPS, type GroupId } from '../features/nav/sections'
+
 /**
- * The app's two pages, addressed by the URL hash so links, reloads and the
- * browser's Back button all work without a server: "" is the dashboard,
+ * The app's pages, addressed by the URL hash so links, reloads and the
+ * browser's Back button all work without a server: "" is Today, "#/study",
+ * "#/money" and "#/wellbeing" the other groups of tiles, and
  * "#/settings/<section>" a section of Settings.
  */
 
@@ -16,21 +19,22 @@ export const SETTINGS_SECTIONS = [
 
 export type SettingsSectionId = (typeof SETTINGS_SECTIONS)[number]['id']
 
-export type Route = { readonly page: 'dashboard' } | { readonly page: 'settings'; readonly section: SettingsSectionId }
+export type Route = { readonly page: GroupId } | { readonly page: 'settings'; readonly section: SettingsSectionId }
 
-export const DASHBOARD: Route = { page: 'dashboard' }
+export const HOME: Route = { page: 'today' }
 const FIRST_SECTION: SettingsSectionId = SETTINGS_SECTIONS[0].id
 
 const isSection = (v: string): v is SettingsSectionId => SETTINGS_SECTIONS.some((s) => s.id === v)
 
 export function parseRoute(hash: string): Route {
   const [page, section = ''] = hash.replace(/^#\/?/, '').split('/')
-  if (page !== 'settings') return DASHBOARD
+  if (page !== 'settings') return { page: NAV_GROUPS.find((g) => g.id === page)?.id ?? 'today' }
   return { page: 'settings', section: isSection(section) ? section : FIRST_SECTION }
 }
 
 export function hashOf(route: Route): string {
-  return route.page === 'settings' ? `#/settings/${route.section}` : ''
+  if (route.page === 'settings') return `#/settings/${route.section}`
+  return route.page === 'today' ? '' : `#/${route.page}`
 }
 
 export const settingsSectionLabel = (id: SettingsSectionId): string => SETTINGS_SECTIONS.find((s) => s.id === id)?.label ?? id

@@ -1,4 +1,6 @@
-export interface FormProps {
+/** editing: the item to change. Without it, the form adds a new one. */
+export interface FormProps<T = never> {
+  readonly editing?: T
   readonly today: string
   /** Close without saving. */
   readonly onDone: () => void
@@ -17,4 +19,12 @@ export function FormActions({ submitLabel, onCancel }: { submitLabel: string; on
       </button>
     </div>
   )
+}
+
+export const SAVE_CHANGES = 'Save changes'
+export const CHANGES_SAVED = 'Changes saved'
+
+/** The submit label and the confirmation, for adding or for saving an edit. */
+export function formCopy(editing: unknown, addLabel: string, addedMessage: string) {
+  return editing === undefined ? { submit: addLabel, saved: addedMessage } : { submit: SAVE_CHANGES, saved: CHANGES_SAVED }
 }

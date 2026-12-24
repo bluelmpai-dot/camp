@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from 'react'
 import { useToast } from '../components/feedback/ToastProvider'
+import type { ISODate } from '../domain/types'
 import { useStore } from './StoreProvider'
 
 export interface UndoableRemove {
@@ -7,6 +8,10 @@ export interface UndoableRemove {
   readonly expense: (id: string) => void
   readonly event: (id: string) => void
   readonly session: (id: string) => void
+  /** Takes the course's classes with it; its tasks stay. */
+  readonly course: (id: string) => void
+  /** One day's check-in. */
+  readonly checkIn: (date: ISODate) => void
 }
 
 /**
@@ -62,5 +67,31 @@ export function useUndoableRemove(): UndoableRemove {
     [state.classes, dispatch, offerUndo],
   )
 
-  return useMemo(() => ({ task, expense, event, session }), [task, expense, event, session])
+  const course = useCallback(
+    (id: string) => {
+      const index = state.courses.findIndex((c) => c.id === id)
+      if (index < 0) return
+      const item = state.courses[index]
+      const classes = state.classes.filter((c) => c.courseId === id)
+      const assessments = state.assessments.filter((a) => a.courseId === id)
+      const taskIds = state.tasks.filter((t) => t.courseId === id).map((t) => t.id)
+      dispatch({ type: 'course/remove', id })
+      offerUndo(`Deleted ${item.code} and its classes`, () =>
+        dispatch({ type: 'course/restore', course: item, index, classes, assessments, taskIds }),
+      )
+    },
+    [state.courses, state.classes, state.assessments, state.tasks, dispatch, offerUndo],
+  )
+
+  const checkIn = useCallback(
+    (date: ISODate) => {
+      const item = state.logs.find((l) => l.date === date)
+      if (!item) return
+      dispatch({ type: 'log/remove', date })
+      offerUndo('Check-in cleared', () => dispatch({ type: 'log/upsert', log: item }))
+    },
+    [state.logs, dispatch, offerUndo],
+  )
+
+  return useMemo(() => ({ task, expense, event, session, course, checkIn }), [task, expense, event, session, course, checkIn])
 }

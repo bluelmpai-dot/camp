@@ -3,7 +3,7 @@ import { formatShortDate, shortWeekday } from '../../domain/time'
 import type { SleepPoint } from '../../domain/wellbeing'
 import { useElementWidth } from '../../hooks/useElementWidth'
 
-const HEIGHT = 168
+const HEIGHT = 240
 const MARGIN = { top: 14, right: 4, bottom: 24, left: 26 }
 const BAR_FRACTION = 0.52
 const BAR_RADIUS = 4

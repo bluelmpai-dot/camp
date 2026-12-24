@@ -1,6 +1,4 @@
-import { focusOf, studies } from './focus'
 import { budgetSummary, formatMoney } from './budget'
-import { courseAverage, neededOnRemaining } from './grades'
 import { dueWithin, overdueTasks } from './tasks'
 import { parseDateTime, relativeDue, toISODate } from './time'
 import type { AppState, Severity, Task, Topic } from './types'
@@ -14,7 +12,6 @@ export const MIN_SLEEP_SAMPLES = 3
 /** How far below the sleep goal (hours) before we raise a flag. */
 export const SLEEP_SHORTFALL_HOURS = 1
 const HOURS_PER_DAY = 24
-const PERCENT_CAP = 100
 
 export interface Alert {
   readonly id: string
@@ -88,20 +85,6 @@ function budgetAlerts(state: AppState, today: string): Alert[] {
   return []
 }
 
-function gradeAlerts(state: AppState): Alert[] {
-  return state.courses.flatMap<Alert>((course) => {
-    const items = state.assessments.filter((a) => a.courseId === course.id)
-    const { average: avg } = courseAverage(items)
-    const needed = neededOnRemaining(course.targetPercent, items)
-    if (avg === null || needed === null || avg >= course.targetPercent) return []
-    const detail =
-      needed > PERCENT_CAP
-        ? `Target ${course.targetPercent}% is out of reach — consider adjusting it`
-        : `Average ${Math.round(needed)}% needed on remaining work to reach ${course.targetPercent}%`
-    return [{ id: `grade-${course.id}`, severity: 'serious', title: `${course.code} is at ${avg.toFixed(1)}%`, detail, topic: 'grades' }]
-  })
-}
-
 function wellbeingAlerts(state: AppState, today: string): Alert[] {
   const nights = sleepSeries(state.logs, today, SLEEP_WINDOW_DAYS).map((p) => p.hours)
   const logged = nights.filter((h) => h !== null).length
@@ -139,8 +122,6 @@ export function buildBriefing(state: AppState, now: Date): Alert[] {
     ...tasks.filter((a) => a.severity === 'critical'),
     ...budgetAlerts(state, today),
     ...tasks.filter((a) => a.severity !== 'critical'),
-    // Grades only matter to someone who studies
-    ...(studies(focusOf(state.settings)) ? gradeAlerts(state) : []),
     ...wellbeingAlerts(state, today),
   ]
   if (alerts.length === 0) {

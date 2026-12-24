@@ -1,91 +1,93 @@
-/* ---------- Welcome: the front door before the board ---------- */
-:root {
-  /* Two staggered mountain marks per tile (same outline as the logo), so the rows offset like brickwork */
-  --welcome-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 64'%3E%3Cpolygon points='6,22 13,12 19.8,18 23.8,8 30.9,17.6 34,15.6 38,22' /%3E%3Cpolygon points='42,54 49,44 55.8,50 59.8,40 66.9,49.6 70,47.6 74,54' /%3E%3Cpolygon points='-30,54 -23,44 -16.2,50 -12.2,40 -5.1,49.6 -2,47.6 2,54' /%3E%3C/svg%3E");
-}
+/* ---------- Welcome: one white card on stitched cloth, before the board ---------- */
 .welcome {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 25rem);
-  gap: clamp(2rem, 6vw, 6rem);
-  align-items: center;
-  width: min(74rem, 100%);
+  place-items: center;
   min-height: 100dvh;
-  margin-inline: auto;
-  padding: clamp(1.25rem, 5vw, 4.5rem) clamp(1rem, 5vw, 4rem);
+  padding: clamp(1.25rem, 5vh, 3rem) var(--space-4);
   isolation: isolate;
 }
 
-/* The CAMP mountain, tiled small and faint behind everything, in the text colour */
-.welcome::before {
+/* The cloth: a fine woven check */
+.welcome::before,
+.welcome::after {
   content: '';
   position: fixed;
   inset: 0;
-  z-index: -1;
-  background: var(--ink);
-  opacity: 0.035;
-  -webkit-mask: var(--welcome-pattern) 0 0 / 72px 64px repeat;
-  mask: var(--welcome-pattern) 0 0 / 72px 64px repeat;
+  z-index: -2;
   pointer-events: none;
+}
+
+.welcome::before {
+  background: repeating-conic-gradient(rgba(255, 255, 255, 0.16) 0 25%, transparent 0 50%) 0 0 / 12px 12px var(--cloth);
+}
+
+/* CAMP's mountains, stitched on both sides of the card */
+.welcome::after {
+  z-index: -1;
+  background:
+    url('../assets/stitched-mountains.svg') calc(50% - 27rem) 100% no-repeat,
+    url('../assets/stitched-mountains.svg') calc(50% + 27rem) 100% no-repeat;
+}
+
+:root[data-theme='dark'] .welcome::after {
+  filter: brightness(0.6);
+}
+
+/* A clear ring around the card, like a mount around a print */
+.welcome-card {
+  display: grid;
+  gap: var(--space-6);
+  width: min(27.5rem, 100%);
+  padding: clamp(1.5rem, 6vw, 2.75rem) clamp(1.25rem, 6vw, 3rem);
+  background: var(--surface);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--surface) 35%, transparent);
+  animation: welcome-in var(--duration-normal) var(--ease-out) both;
 }
 
 .welcome-intro {
   display: grid;
-  gap: var(--space-5);
-  max-width: 38rem;
-  animation: welcome-in var(--duration-normal) var(--ease-out) both;
+  justify-items: center;
+  gap: var(--space-2);
+  text-align: center;
 }
 
 .welcome-brand.brand-logo {
-  justify-self: start;
   margin-bottom: var(--space-3);
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 0.5rem;
-  font-family: var(--font-mono);
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.02em;
 }
 
 .welcome-title {
   font-family: var(--font-display);
-  font-size: clamp(2.25rem, 1.3rem + 3.6vw, 4.25rem);
-  line-height: 1.02;
-  letter-spacing: -0.04em;
-  font-weight: 700;
+  font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  font-weight: 600;
   text-wrap: balance;
 }
 
 .welcome-lede {
-  max-width: 34rem;
-  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
-  line-height: 1.5;
+  font-size: 0.9375rem;
   color: var(--ink-2);
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 
-/* ---------- The account card ---------- */
+/* ---------- The account form ---------- */
 .auth-card {
   display: grid;
   gap: var(--space-4);
-  padding: clamp(1.25rem, 3vw, 2rem);
-  background: var(--surface);
-  border: 1px solid var(--hairline-strong);
-  border-radius: var(--radius-lg);
-  animation: welcome-in var(--duration-normal) var(--ease-out) 80ms both;
 }
 
 .auth-card .segmented {
-  justify-self: start;
+  justify-self: center;
 }
 
 .auth-title {
   font-family: var(--font-display);
-  font-size: 1.5rem;
-  line-height: 1.15;
-  letter-spacing: -0.025em;
-  font-weight: 700;
+  font-size: 1.125rem;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-align: center;
+  font-weight: 600;
 }
 
 .auth-title:focus {
@@ -105,7 +107,7 @@
 .auth-submit,
 .google-button {
   width: 100%;
-  min-height: 2.875rem;
+  min-height: 3rem;
 }
 
 .google-button {
@@ -123,8 +125,6 @@
   align-items: center;
   gap: var(--space-3);
   font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--ink-3);
 }
 
@@ -168,7 +168,7 @@
 }
 
 .code-field .input {
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: 1.375rem;
   letter-spacing: 0.4em;
   text-align: center;
@@ -233,9 +233,9 @@
 }
 
 .welcome-loading .brand-logo {
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: 1.5rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ink);
   animation: welcome-pulse 1.4s var(--ease-out) infinite alternate;
 }
@@ -253,32 +253,8 @@
   }
 }
 
-@media (max-width: 860px) {
-  .welcome {
-    grid-template-columns: 1fr;
-    align-items: start;
-    min-height: auto;
-  }
-
-  .welcome-intro {
-    gap: var(--space-4);
-  }
-}
-
-@media (max-width: 520px) {
-  /* On a phone the welcome stays short so the form is close */
-  .welcome-points {
-    display: none;
-  }
-
-  .auth-card {
-    padding: var(--space-5) var(--space-4);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .welcome-intro,
-  .auth-card,
+  .welcome-card,
   .welcome-loading .brand-logo {
     animation: none;
   }

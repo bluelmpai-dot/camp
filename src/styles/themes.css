@@ -1,8 +1,25 @@
 /*
- * Styles beyond CAMP's greys. Each style is a full palette with its own light and
+ * Styles beyond CAMP's own. Each style is a full palette with its own light and
  * dark steps (selected, not inverted), keyed off data-style on <html>. Same type
- * and square sheet as CAMP; only colour changes. Text pairs are checked for 4.5:1.
+ * and round tiles as CAMP; only colour changes. Text pairs are checked for 4.5:1.
  */
+
+/* Each style tints the shapes; both modes share them, with --shape-ink on top */
+:root[data-style='blue'] {
+  --shape-1: #9dbcf7;
+  --shape-2: #dbe6fb;
+  --shape-3: #b8c6da;
+  --shape-4: #7ea5f2;
+  --shape-5: #c9d8f5;
+}
+
+:root[data-style='pink'] {
+  --shape-1: #f7a8c4;
+  --shape-2: #fbe0ea;
+  --shape-3: #dcc0cc;
+  --shape-4: #ee85ab;
+  --shape-5: #f6ccdc;
+}
 
 /* ---------- Blue: cool slate paper, cobalt accent ---------- */
 :root[data-style='blue'] {
@@ -15,7 +32,6 @@
   --hairline: rgba(15, 27, 45, 0.08);
   --hairline-strong: rgba(15, 27, 45, 0.15);
   --rule: rgba(15, 27, 45, 0.14);
-  --dots: rgba(15, 27, 45, 0.06);
   --ink: #14202f;
   --ink-2: #3f4e63;
   --ink-3: #4b5a70;
@@ -50,7 +66,6 @@
   --hairline: rgba(230, 237, 247, 0.08);
   --hairline-strong: rgba(230, 237, 247, 0.15);
   --rule: rgba(230, 237, 247, 0.14);
-  --dots: rgba(230, 237, 247, 0.06);
   --ink: #e6edf7;
   --ink-2: #a3b3c9;
   --ink-3: #8597b0;
@@ -86,7 +101,6 @@
   --hairline: rgba(42, 21, 32, 0.08);
   --hairline-strong: rgba(42, 21, 32, 0.15);
   --rule: rgba(42, 21, 32, 0.14);
-  --dots: rgba(42, 21, 32, 0.06);
   --ink: #2c1822;
   --ink-2: #634553;
   --ink-3: #6e5160;
@@ -121,7 +135,6 @@
   --hairline: rgba(248, 232, 239, 0.08);
   --hairline-strong: rgba(248, 232, 239, 0.15);
   --rule: rgba(248, 232, 239, 0.14);
-  --dots: rgba(248, 232, 239, 0.06);
   --ink: #f8e8ef;
   --ink-2: #d1aebd;
   --ink-3: #b08b9c;
@@ -190,16 +203,16 @@
 }
 
 .style-option-name {
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.875rem;
 }
 
 /* Each preview carries its own palette, light or dark to match the current mode */
 .style-option[data-preview='camp'] {
-  --p-bg: #dcdbd7;
-  --p-surface: #e8e7e3;
-  --p-ink: #262625;
-  --p-accent: #262625;
+  --p-bg: #efefef;
+  --p-surface: #ffffff;
+  --p-ink: #151515;
+  --p-accent: #39e75a;
 }
 
 .style-option[data-preview='blue'] {
@@ -217,10 +230,10 @@
 }
 
 :root[data-theme='dark'] .style-option[data-preview='camp'] {
-  --p-bg: #101010;
-  --p-surface: #1a1a1a;
-  --p-ink: #ececec;
-  --p-accent: #ececec;
+  --p-bg: #222222;
+  --p-surface: #323232;
+  --p-ink: #f4f4f4;
+  --p-accent: #39e75a;
 }
 
 :root[data-theme='dark'] .style-option[data-preview='blue'] {
@@ -244,14 +257,14 @@
   gap: 4px;
   height: 4.5rem;
   padding: 4px;
-  border-radius: 1px;
+  border-radius: 4px;
   background: var(--p-bg);
 }
 
 .style-swatch-bar {
   grid-column: 1 / -1;
   height: 6px;
-  border-radius: 1px;
+  border-radius: 4px;
   background: var(--p-surface);
 }
 
@@ -260,7 +273,7 @@
   align-content: start;
   gap: 4px;
   padding: 6px;
-  border-radius: 1px;
+  border-radius: 4px;
   background: var(--p-surface);
 }
 
@@ -268,7 +281,7 @@
 .style-swatch-line {
   display: block;
   height: 4px;
-  border-radius: 1px;
+  border-radius: 4px;
   background: var(--p-ink);
 }
 

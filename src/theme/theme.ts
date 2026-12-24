@@ -2,7 +2,7 @@
  * Appearance has two independent parts:
  * - the mode: System, Light or Dark. The document always carries the *resolved*
  *   mode as data-theme="light|dark";
- * - the style: CAMP's greys, Blue or Pink. Carried as data-style (absent for
+ * - the style: CAMP's own, Blue or Pink. Carried as data-style (absent for
  *   CAMP); every style has both modes.
  * index.html applies both before first paint to avoid a flash.
  */
@@ -21,7 +21,7 @@ export const DARK_QUERY = '(prefers-color-scheme: dark)'
 
 /** Browser chrome colour per style and mode: matches --bg in tokens.css and themes.css. */
 const CHROME_COLOR: Record<ThemeStyle, Record<Theme, string>> = {
-  camp: { light: '#dcdbd7', dark: '#101010' },
+  camp: { light: '#efefef', dark: '#222222' },
   blue: { light: '#d9dfe7', dark: '#0b111b' },
   pink: { light: '#e9dce2', dark: '#170d12' },
 }

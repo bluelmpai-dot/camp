@@ -1,33 +1,40 @@
+import type { GroupId } from '../features/nav/sections'
 import { useEffect, useRef, useState } from 'react'
 import { formatLongDate } from '../domain/time'
 import { useTheme } from '../theme/ThemeProvider'
 import { keyLabel } from '../app/shortcuts'
 import { Logo } from './Logo'
+import { ShapeRange } from './ShapeRange'
 import { Icon } from './ui/Icon'
 
 const SCROLL_EDGE_PX = 4
 const MORNING_END = 12
 const AFTERNOON_END = 18
 
-function greeting(now: Date, name: string): string {
+/** Today's title. */
+export function greeting(now: Date, name: string): string {
   const h = now.getHours()
   const part = h < MORNING_END ? 'Good morning' : h < AFTERNOON_END ? 'Good afternoon' : 'Good evening'
   return `${part}, ${name}`
 }
 
-interface GreetingProps {
+interface IntroProps {
   readonly now: Date
-  readonly name: string
+  readonly title: string
+  readonly page: GroupId
 }
 
-/** The page's title: today's date over a time-of-day greeting. Lives in the page, not the bar. */
-export function PageGreeting({ now, name }: GreetingProps) {
+/** The page's title, under today's date and beside its own scene. Lives in the page, not the bar. */
+export function PageIntro({ now, title, page }: IntroProps) {
   return (
     <div className="page-intro">
-      <p className="t-caption page-intro-date">{formatLongDate(now)}</p>
-      <h1 className="page-intro-title" tabIndex={-1}>
-        {greeting(now, name)}
-      </h1>
+      <div>
+        <p className="t-caption page-intro-date">{formatLongDate(now)}</p>
+        <h1 className="page-intro-title" tabIndex={-1}>
+          {title}
+        </h1>
+      </div>
+      <ShapeRange page={page} />
     </div>
   )
 }
@@ -38,19 +45,22 @@ interface Props {
   readonly onSettings: () => void
 }
 
-/** The top bar: brand on the left; search and three quiet actions on the right. */
+/** Brand, search and actions: the head of the sidebar, or a slim top bar on phones, where there is no sidebar. */
 export function Header({ onSearch, onAdd, onSettings }: Props) {
   const [scrolled, setScrolled] = useState(false)
   const { theme, toggle } = useTheme()
   const next = theme === 'dark' ? 'light' : 'dark'
   const ref = useRef<HTMLElement>(null)
 
-  // Publish the header's height so sticky nav and scroll targets can sit just below it
+  // Publish the phone bar's height so sticky and scroll targets sit just below it; in the sidebar it covers nothing
   useEffect(() => {
     const el = ref.current
     if (!el || typeof ResizeObserver === 'undefined') return
     const root = document.documentElement
-    const observer = new ResizeObserver(() => root.style.setProperty('--header-h', `${el.offsetHeight}px`))
+    const observer = new ResizeObserver(() => {
+      const isBar = getComputedStyle(el).position === 'sticky'
+      root.style.setProperty('--header-h', isBar ? `${el.offsetHeight}px` : '0px')
+    })
     observer.observe(el)
     return () => observer.disconnect()
   }, [])
@@ -71,17 +81,6 @@ export function Header({ onSearch, onAdd, onSettings }: Props) {
         <div className="header-actions">
           <button
             type="button"
-            className="search-trigger pressable"
-            aria-label="Search"
-            aria-keyshortcuts="Control+K Meta+K /"
-            onClick={onSearch}
-          >
-            <Icon name="search" size={16} />
-            <span className="search-trigger-label">Search</span>
-            <kbd className="search-trigger-key">{keyLabel('Mod')} K</kbd>
-          </button>
-          <button
-            type="button"
             className="icon-btn ghost pressable"
             aria-label={`Switch to ${next} mode`}
             title={`Switch to ${next} mode`}
@@ -91,6 +90,17 @@ export function Header({ onSearch, onAdd, onSettings }: Props) {
           </button>
           <button type="button" className="icon-btn ghost pressable" aria-label="Settings" title="Settings" onClick={onSettings}>
             <Icon name="gear" size={17} />
+          </button>
+          <button
+            type="button"
+            className="search-trigger pressable"
+            aria-label="Search"
+            aria-keyshortcuts="Control+K Meta+K /"
+            onClick={onSearch}
+          >
+            <Icon name="search" size={16} />
+            <span className="search-trigger-label">Search</span>
+            <kbd className="search-trigger-key">{keyLabel('Mod')} K</kbd>
           </button>
           <button type="button" className="btn btn-primary btn-compact pressable" onClick={onAdd}>
             <Icon name="plus" size={15} strokeWidth={2.4} />

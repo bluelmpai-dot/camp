@@ -10,11 +10,11 @@ export interface Course {
   readonly id: string
   readonly code: string
   readonly name: string
-  readonly credits: number
   /** Categorical color slot (0-7), assigned in fixed order. */
   readonly colorSlot: number
-  /** Target final percentage you are aiming for. */
-  readonly targetPercent: number
+  /** No longer shown; kept so boards saved with them lose nothing. */
+  readonly credits?: number
+  readonly targetPercent?: number
 }
 
 export const SESSION_KINDS = ['Lecture', 'Lab', 'Tutorial', 'Seminar'] as const
@@ -79,7 +79,7 @@ export interface Task {
   readonly source?: TaskSource
 }
 
-/** A graded component of a course. score is null until it is marked. */
+/** A mark for a course. No longer shown; kept so boards saved with marks lose nothing. score is null until it is marked. */
 export interface Assessment {
   readonly id: string
   readonly courseId: string
@@ -144,4 +144,4 @@ export interface AppState {
 
 export type Severity = 'critical' | 'serious' | 'warning' | 'good'
 /** What an alert is about — each topic has a home tile on the dashboard. */
-export type Topic = 'overview' | 'tasks' | 'exams' | 'grades' | 'budget' | 'sleep' | 'habits'
+export type Topic = 'overview' | 'tasks' | 'exams' | 'budget' | 'sleep' | 'habits'

@@ -1,6 +1,6 @@
 import { TOUR_STEPS } from './onboarding/tourSteps'
 import { TOUR_KEY, writeTourDone } from './onboarding/tourStorage'
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '../App'
@@ -19,7 +19,9 @@ interface Clients {
   readonly accounts?: { readonly google: AccountClient; readonly microsoft: AccountClient }
 }
 
-function renderApp(state: AppState = createDemoState(NOW), clients: Clients = {}) {
+/** Opens one page of the app: '' is Today, otherwise its address after "#/". */
+function renderApp(state: AppState = createDemoState(NOW), clients: Clients = {}, page = '') {
+  if (page) window.history.replaceState(null, '', `#/${page}`)
   return render(
     <StoreProvider initialState={state}>
       <App teamsClient={clients.teams} googleClient={clients.google} outlookClient={clients.outlook} accountClients={clients.accounts} />
@@ -39,6 +41,11 @@ async function openSettings(user: UserEvent): Promise<HTMLElement> {
   await user.click(screen.getByRole('button', { name: 'Settings' }))
   return screen.findByRole('main', { name: 'Settings' })
 }
+
+const tabs = () => screen.getByRole('navigation', { name: 'Section tabs' })
+
+/** Moves to another page with the tab bar. */
+const goTo = (user: UserEvent, page: RegExp) => user.click(within(tabs()).getByRole('button', { name: page }))
 
 async function backToDashboard(user: UserEvent) {
   await user.click(screen.getByRole('button', { name: 'Back to dashboard' }))
@@ -69,7 +76,7 @@ afterEach(() => {
 describe('add flows', () => {
   it('adds a task for a course', async () => {
     const user = userEvent.setup()
-    renderApp()
+    renderApp(undefined, {}, 'study')
     const dialog = await openAdd(user, 'Task')
     await user.type(within(dialog).getByLabelText('What needs doing?'), 'Flashcards for psych')
     await user.selectOptions(within(dialog).getByLabelText('Course'), 'psyc101')
@@ -79,7 +86,7 @@ describe('add flows', () => {
 
   it('adds a one-off event to today', async () => {
     const user = userEvent.setup()
-    renderApp()
+    renderApp(undefined, {}, 'study')
     const dialog = await openAdd(user, 'Event')
     await user.type(within(dialog).getByLabelText("What's happening?"), 'Dinner with flatmates')
     await user.click(within(dialog).getByRole('button', { name: 'Add to schedule' }))
@@ -88,7 +95,7 @@ describe('add flows', () => {
 
   it('rejects a class that ends before it starts, then saves a valid one', async () => {
     const user = userEvent.setup()
-    renderApp()
+    renderApp(undefined, {}, 'study')
     const dialog = await openAdd(user, 'Class')
     await user.selectOptions(within(dialog).getByLabelText('Every'), '6')
     const ends = within(dialog).getByLabelText('Ends')
@@ -103,30 +110,20 @@ describe('add flows', () => {
     expect(within(card('Schedule')).getByText('CS201 Lecture')).toBeInTheDocument()
   })
 
-  it('records a mark and a new course', async () => {
+  it('adds a course, listed with the timetable', async () => {
     const user = userEvent.setup()
-    renderApp()
-    let dialog = await openAdd(user, 'Course')
+    renderApp(undefined, {}, 'study')
+    const dialog = await openAdd(user, 'Course')
     await user.type(within(dialog).getByLabelText('Code'), 'bio110')
     await user.type(within(dialog).getByLabelText('Course name'), 'Cell Biology')
     await user.click(within(dialog).getByRole('button', { name: 'Add course' }))
-    expect(within(card('Grades')).getByText('BIO110')).toBeInTheDocument()
-
-    dialog = await openAdd(user, 'Grade')
-    await user.selectOptions(within(dialog).getByLabelText('Course'), within(dialog).getByRole('option', { name: /BIO110/ }))
-    await user.type(within(dialog).getByLabelText('Assessment'), 'Lab quiz')
-    await user.type(within(dialog).getByLabelText(/Weight/), '10')
-    await user.type(within(dialog).getByLabelText(/Score/), '95')
-    await user.click(within(dialog).getByRole('button', { name: 'Save mark' }))
-    expect(within(card('Grades')).getByText('95.0%')).toBeInTheDocument()
+    expect(within(screen.getByRole('list', { name: 'Courses' })).getByText('BIO110')).toBeInTheDocument()
   })
 
-  it('explains that a course is needed before classes or marks', async () => {
+  it('explains that a course is needed before classes', async () => {
     const user = userEvent.setup()
     renderApp(createEmptyState())
     const dialog = await openAdd(user, 'Class')
-    expect(within(dialog).getByText(/Add a course first/)).toBeInTheDocument()
-    await user.click(within(dialog).getByRole('button', { name: 'Grade' }))
     expect(within(dialog).getByText(/Add a course first/)).toBeInTheDocument()
   })
 
@@ -142,7 +139,7 @@ describe('add flows', () => {
 describe('schedule paging and habits', () => {
   it('steps through days and jumps back to today', async () => {
     const user = userEvent.setup()
-    renderApp()
+    renderApp(undefined, {}, 'study')
     const schedule = card('Schedule')
     await user.click(within(schedule).getByRole('button', { name: 'Next day' }))
     await user.click(within(schedule).getByRole('button', { name: 'Next day' }))
@@ -155,7 +152,7 @@ describe('schedule paging and habits', () => {
 
   it('removes an event from the schedule', async () => {
     const user = userEvent.setup()
-    renderApp()
+    renderApp(undefined, {}, 'study')
     const schedule = card('Schedule')
     await user.click(within(schedule).getByRole('button', { name: 'Remove Café shift' }))
     expect(within(schedule).queryByText('Café shift')).not.toBeInTheDocument()
@@ -163,7 +160,7 @@ describe('schedule paging and habits', () => {
 
   it('renames a daily task in place; Escape cancels and a blank name is refused', async () => {
     const user = userEvent.setup()
-    renderApp()
+    renderApp(undefined, {}, 'wellbeing')
     const habits = card('Daily tasks')
     await user.click(within(habits).getByRole('button', { name: 'Rename "Gym"' }))
     const field = within(habits).getByRole('textbox', { name: 'Rename "Gym"' })
@@ -185,7 +182,7 @@ describe('schedule paging and habits', () => {
 
   it('deletes a daily task and brings it back, streak and all, with Undo', async () => {
     const user = userEvent.setup()
-    renderApp()
+    renderApp(undefined, {}, 'wellbeing')
     const habits = card('Daily tasks')
     const before = within(habits)
       .getAllByRole('listitem')
@@ -217,7 +214,7 @@ describe('schedule paging and habits', () => {
     }) as typeof setTimeout)
     try {
       const user = userEvent.setup()
-      renderApp()
+      renderApp(undefined, {}, 'wellbeing')
       const habits = card('Daily tasks')
       await user.click(within(habits).getByRole('button', { name: 'Delete "Gym"' }))
       expect(within(habits).getByRole('button', { name: 'Undo' })).toHaveFocus()
@@ -231,7 +228,7 @@ describe('schedule paging and habits', () => {
 
   it('adds a habit and ticks it off for today', async () => {
     const user = userEvent.setup()
-    renderApp()
+    renderApp(undefined, {}, 'wellbeing')
     const habits = card('Daily tasks')
     await user.type(within(habits).getByLabelText('New daily task'), 'Stretch')
     await user.click(within(habits).getByRole('button', { name: 'Add daily task' }))
@@ -248,8 +245,9 @@ describe('schedule paging and habits', () => {
     await user.click(screen.getByRole('button', { name: /Due in 48h/ }))
     expect(document.activeElement).toBe(card('Tasks & assignments'))
 
-    await user.click(screen.getByRole('button', { name: /CS201 is at/ }))
-    expect(document.activeElement).toBe(card('Grades'))
+    await goTo(user, /Today/)
+    await user.click(screen.getByRole('button', { name: /Data Structures final/ }))
+    expect(document.activeElement).toBe(card('Tasks & assignments'))
     expect(scrollIntoView).toHaveBeenCalledTimes(2)
   })
 
@@ -282,6 +280,7 @@ describe('settings', () => {
     expect(within(dialog).getByRole('status')).toHaveTextContent('Saved')
     await backToDashboard(user)
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Jordan')
+    await goTo(user, /Money/)
     expect(screen.getByText(/\$200\.00 · resets Monday/)).toBeInTheDocument()
   })
 
@@ -294,7 +293,8 @@ describe('settings', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Start empty' }))
     expect(confirm).toHaveBeenCalledTimes(2)
     await backToDashboard(user)
-    expect(screen.getByText('Add your courses to track grades.')).toBeInTheDocument()
+    await goTo(user, /Work|Study/)
+    expect(screen.getByText('Nothing scheduled — a free day.')).toBeInTheDocument()
   })
 })
 
@@ -302,7 +302,7 @@ describe('class timetable', () => {
   it('shows the week of classes and opens a picked day in the schedule', async () => {
     const user = userEvent.setup()
     Element.prototype.scrollIntoView = vi.fn()
-    renderApp()
+    renderApp(undefined, {}, 'study')
     const timetable = card('Weekly timetable')
     expect(within(timetable).getByText(/11 classes/)).toBeInTheDocument()
 
@@ -366,6 +366,7 @@ describe('Microsoft Teams', () => {
     expect(await within(dialog).findByText(/Imported 1 assignment/)).toBeInTheDocument()
     expect(within(dialog).getByText('Alex Rivera')).toBeInTheDocument()
     await backToDashboard(user)
+    await goTo(user, /Work|Study/)
 
     const tasks = card('Tasks & assignments')
     const row = within(tasks).getByText('Lab 7 — graphs').closest('li') as HTMLElement
@@ -381,6 +382,7 @@ describe('Microsoft Teams', () => {
     await user.click(within(settings).getByRole('button', { name: 'Disconnect' }))
     expect(client.signOut).toHaveBeenCalled()
     await backToDashboard(user)
+    await goTo(user, /Work|Study/)
     expect(within(card('Tasks & assignments')).queryByText('Lab 7 — graphs')).not.toBeInTheDocument()
     vi.unstubAllGlobals()
   })
@@ -440,6 +442,7 @@ describe('Google Calendar', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Connect Google Calendar' }))
     expect(await within(dialog).findByText(/Imported 1 event .* 1 all-day, declined or duplicate skipped/)).toBeInTheDocument()
     await backToDashboard(user)
+    await goTo(user, /Work|Study/)
 
     const schedule = card('Schedule')
     const row = within(schedule).getByText('Dentist').closest('li') as HTMLElement
@@ -459,6 +462,7 @@ describe('Google Calendar', () => {
     await user.click(within(googleCard).getByRole('button', { name: 'Disconnect' }))
     expect(google.signOut).toHaveBeenCalled()
     await backToDashboard(user)
+    await goTo(user, /Work|Study/)
     expect(within(card('Schedule')).queryByText('Dentist')).not.toBeInTheDocument()
     vi.unstubAllGlobals()
   })
@@ -633,11 +637,11 @@ describe('command search', () => {
     expect(within(dialog).getByText(/No matches/)).toBeInTheDocument()
 
     await user.clear(input)
-    await user.type(input, 'grades')
-    expect(within(dialog).getAllByRole('option')[0]).toHaveTextContent('Grades')
+    await user.type(input, 'timetable')
+    expect(within(dialog).getAllByRole('option')[0]).toHaveTextContent('Timetable')
     await user.keyboard('{Enter}')
     expect(screen.queryByRole('dialog', { name: 'Search CAMP' })).not.toBeInTheDocument()
-    expect(document.activeElement).toBe(card('Grades'))
+    expect(document.activeElement).toBe(card('Weekly timetable'))
   })
 
   it('runs actions too, moving through results with the arrow keys', async () => {
@@ -754,7 +758,7 @@ describe('Outlook', () => {
 describe('daily task streaks', () => {
   it('shows each streak with its best and next milestone, and warns when today is still open', async () => {
     const user = userEvent.setup()
-    renderApp()
+    renderApp(undefined, {}, 'wellbeing')
     const tile = card('Daily tasks')
     // Demo: Read 20 pages done the last 5 days incl. today; Gym the 3 days before today.
     const read = within(tile).getByText('Read 20 pages').closest('li') as HTMLElement
@@ -772,7 +776,11 @@ describe('daily task streaks', () => {
   })
 
   it('tracks a perfect-day streak across all daily tasks', () => {
-    renderApp(createEmptyState({ name: 'Sam', currency: 'USD', weeklyBudget: 100, sleepGoalHours: 8, waterGoalGlasses: 8 }))
+    renderApp(
+      createEmptyState({ name: 'Sam', currency: 'USD', weeklyBudget: 100, sleepGoalHours: 8, waterGoalGlasses: 8 }),
+      {},
+      'wellbeing',
+    )
     expect(within(card('Daily tasks')).getByText(/Add something you want to do every day/)).toBeInTheDocument()
   })
 
@@ -781,7 +789,7 @@ describe('daily task streaks', () => {
       { id: 'a', name: 'Read', doneDates: ['2026-12-10', '2026-12-11', '2026-12-12'] },
       { id: 'b', name: 'Walk', doneDates: ['2026-12-11', '2026-12-12'] },
     ]
-    renderApp({ ...createDemoState(NOW), habits })
+    renderApp({ ...createDemoState(NOW), habits }, {}, 'wellbeing')
     expect(within(card('Daily tasks')).getByText('2 perfect days in a row — everything done')).toBeInTheDocument()
   })
 })
@@ -848,6 +856,7 @@ describe('currency', () => {
     await user.selectOptions(within(dialog).getByLabelText('Currency'), within(dialog).getByRole('option', { name: 'MYR — RM' }))
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))
     await backToDashboard(user)
+    await goTo(user, /Money/)
     expect(within(card("This week's budget")).getAllByText(/RM/).length).toBeGreaterThan(0)
   })
 })
@@ -866,7 +875,7 @@ describe('feedback and undo', () => {
 
   it('deletes a task at once and puts it back with Undo', async () => {
     const user = userEvent.setup()
-    renderApp()
+    renderApp(undefined, {}, 'study')
     const tasks = card('Tasks & assignments')
     await user.click(within(tasks).getByRole('button', { name: 'Delete "Problem set 9"' }))
     expect(within(tasks).queryByText('Problem set 9')).not.toBeInTheDocument()
@@ -879,7 +888,7 @@ describe('feedback and undo', () => {
 
   it('puts a removed schedule item back with Undo', async () => {
     const user = userEvent.setup()
-    renderApp()
+    renderApp(undefined, {}, 'study')
     const schedule = card('Schedule')
     await user.click(within(schedule).getByRole('button', { name: 'Remove Café shift' }))
     expect(within(schedule).queryByText('Café shift')).not.toBeInTheDocument()
@@ -919,6 +928,7 @@ describe('guided tour', () => {
     }
     await user.click(screen.getByRole('button', { name: 'Start using CAMP' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await goTo(user, /Work/)
     // The pick from the welcome stop stuck
     expect(screen.getByRole('heading', { name: 'Tasks & to-dos' })).toBeInTheDocument()
     unmount()
@@ -951,105 +961,67 @@ describe('guided tour', () => {
 })
 
 describe('who CAMP is for', () => {
-  it('sets the board up for work: no grades, tasks named for work, no study kinds to add', async () => {
+  it('sets the board up for work: no courses, tasks named for work, no study kinds to add', async () => {
     const user = userEvent.setup()
     renderApp()
     const page = await openSettings(user)
     await user.selectOptions(within(page).getByLabelText('I use CAMP for'), 'work')
     await user.click(within(page).getByRole('button', { name: 'Save' }))
     await backToDashboard(user)
-    expect(screen.queryByRole('heading', { name: 'Grades' })).not.toBeInTheDocument()
+    await goTo(user, /Work|Study/)
+    expect(screen.queryByRole('list', { name: 'Courses' })).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Tasks & to-dos' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Weekly timetable' })).toBeInTheDocument()
-    const nav = screen.getByRole('navigation', { name: 'Sections' })
-    expect(within(nav).getByRole('button', { name: 'Tasks' })).toBeInTheDocument()
-    expect(within(nav).queryByRole('button', { name: 'Grades' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Add' }))
     const add = await screen.findByRole('dialog', { name: 'Add' })
     expect(within(add).queryByRole('button', { name: 'Course' })).not.toBeInTheDocument()
     expect(within(add).getByRole('button', { name: 'Task' })).toBeInTheDocument()
   })
 
-  it('keeps grades and classes for someone who studies', async () => {
+  it('keeps courses and classes for someone who studies', async () => {
     const user = userEvent.setup()
     renderApp()
     const page = await openSettings(user)
     await user.selectOptions(within(page).getByLabelText('I use CAMP for'), 'study')
     await user.click(within(page).getByRole('button', { name: 'Save' }))
     await backToDashboard(user)
-    expect(screen.getByRole('heading', { name: 'Grades' })).toBeInTheDocument()
+    await goTo(user, /Work|Study/)
+    expect(screen.getByRole('list', { name: 'Courses' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Assignments & to-dos' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Class timetable' })).toBeInTheDocument()
   })
 })
 
 describe('section numbers', () => {
-  it('numbers every tile by its group, matching the nav headings, without changing its name', () => {
-    renderApp()
+  it('numbers every tile by its group, without changing its name', async () => {
+    const user = userEvent.setup()
+    renderApp(undefined, {}, 'study')
     const index = (title: string) => card(title).querySelector('.tile-index')
-    expect(index('Grades')).toHaveTextContent('02')
+    expect(index('Schedule')).toHaveTextContent('02')
+    expect(index('Schedule')).toHaveAttribute('aria-hidden', 'true')
+    expect(screen.getByRole('heading', { name: 'Schedule' })).toBeInTheDocument()
+    await goTo(user, /Money/)
     expect(index("This week's budget")).toHaveTextContent('03')
+    await goTo(user, /Wellbeing/)
     expect(index('Daily tasks')).toHaveTextContent('04')
-    const nav = screen.getByRole('navigation', { name: 'Sections' })
-    expect([...nav.querySelectorAll('.side-nav-heading')].map((h) => h.textContent)).toEqual([
-      '01Today',
-      '02Work & study',
-      '03Money',
-      '04Wellbeing',
-    ])
-    expect(index('Grades')).toHaveAttribute('aria-hidden', 'true')
-    expect(screen.getByRole('heading', { name: 'Grades' })).toBeInTheDocument()
   })
 })
 
 describe('section navigation', () => {
-  it('jumps to a section from the side nav and marks it as current', async () => {
+  it('lists only the four pages and the profile in the side nav, and marks the open one', async () => {
     const user = userEvent.setup()
-    Element.prototype.scrollIntoView = vi.fn()
     renderApp()
     const nav = screen.getByRole('navigation', { name: 'Sections' })
     expect(
       within(nav)
         .getAllByRole('button')
         .map((b) => b.textContent),
-    ).toEqual([
-      'Today',
-      'Outlook',
-      'Timetable',
-      'Schedule',
-      'Tasks',
-      'Grades',
-      'Budget',
-      'Spending',
-      'Check-in',
-      'Sleep',
-      'Daily tasks',
-      'Sign inGoogle or Microsoft',
-    ])
+    ).toEqual(['Today', 'Work & study', 'Money', 'Wellbeing', 'Sign inGoogle or Microsoft'])
 
-    await user.click(within(nav).getByRole('button', { name: 'Grades' }))
-    expect(document.activeElement).toBe(card('Grades'))
-    expect(within(nav).getByRole('button', { name: 'Grades' })).toHaveAttribute('aria-current', 'location')
+    await user.click(within(nav).getByRole('button', { name: 'Work & study' }))
+    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: 'Work & study' }))
+    expect(within(nav).getByRole('button', { name: 'Work & study' })).toHaveAttribute('aria-current', 'page')
     expect(within(nav).getByRole('button', { name: 'Today' })).not.toHaveAttribute('aria-current')
-  })
-
-  it('counts which section you are on and follows the pointer with a hover highlight', async () => {
-    const user = userEvent.setup()
-    Element.prototype.scrollIntoView = vi.fn()
-    const { container } = renderApp()
-    const nav = screen.getByRole('navigation', { name: 'Sections' })
-    const count = () => container.querySelector('.side-nav-count')?.textContent
-    expect(count()).toBe('01/11')
-
-    await user.click(within(nav).getByRole('button', { name: 'Grades' }))
-    // The old digits roll out before they leave the DOM
-    await waitFor(() => expect(count()).toBe('06/11'))
-    expect(container.querySelectorAll('.side-nav-tick[data-state="past"]')).toHaveLength(5)
-
-    await user.hover(within(nav).getByRole('button', { name: 'Sleep' }))
-    expect(within(nav).getByRole('button', { name: 'Sleep' }).querySelector('.nav-hover')).not.toBeNull()
-    await user.unhover(nav)
-    expect(nav.querySelector('.nav-hover')).toBeNull()
   })
 
   it('offers the four groups as tabs for small screens', async () => {
@@ -1064,7 +1036,7 @@ describe('section navigation', () => {
     ).toEqual(['Today', 'Work & study', 'Money', 'Wellbeing'])
 
     await user.click(within(tabs).getByRole('button', { name: 'Money' }))
-    expect(document.activeElement).toBe(card("This week's budget"))
-    expect(within(tabs).getByRole('button', { name: 'Money' })).toHaveAttribute('aria-current', 'location')
+    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: 'Money' }))
+    expect(within(tabs).getByRole('button', { name: 'Money' })).toHaveAttribute('aria-current', 'page')
   })
 })

@@ -1,69 +1,73 @@
 /*
- * Design tokens. A Swiss, ruled system: one sheet of greys and soft white, no hues,
- * divided by hairline rules instead of floating rounded cards. Light is the default;
- * dark is a *selected* palette (its own steps), not an inversion.
+ * Design tokens. White rounded tiles on a pale plain ground, black pill buttons,
+ * and five flat colours used as simple shapes. Light is the default; dark is a
+ * *selected* palette (its own steps), not an inversion.
  */
 :root {
   color-scheme: light;
 
   /* Surfaces */
-  /* Light is kept soft: no surface brighter than a warm paper grey, so it is easy on the eyes */
-  --bg: #dcdbd7;
-  --surface: #e8e7e3;
-  --surface-inset: #dfdeda;
-  --surface-raised: #ecebe7;
-  --chrome: rgba(220, 219, 215, 0.8);
+  --bg: #efefef;
+  --surface: #ffffff;
+  --surface-inset: #efefef;
+  --surface-raised: #ffffff;
+  --chrome: rgba(239, 239, 239, 0.82);
   --scrim: rgba(20, 20, 20, 0.28);
-  --hairline: rgba(0, 0, 0, 0.07);
-  --hairline-strong: rgba(0, 0, 0, 0.13);
-  /* The rule that divides the sheet into tiles */
-  --rule: rgba(0, 0, 0, 0.14);
-  /* Dot-grid texture behind the board */
-  --dots: rgba(0, 0, 0, 0.07);
+  --hairline: rgba(0, 0, 0, 0.08);
+  --hairline-strong: rgba(0, 0, 0, 0.16);
+  /* Dividers inside a tile */
+  --rule: rgba(0, 0, 0, 0.1);
 
   /* Ink */
-  --ink: #262625;
-  --ink-2: #505050;
-  --ink-3: #5f5f5d;
-  --ink-on-fill: #e8e7e3;
+  --ink: #151515;
+  --ink-2: #565656;
+  --ink-3: #686868;
+  --ink-on-fill: #ffffff;
 
-  /* Accent: ink itself. Filled controls are near-black on grey. */
-  --accent: #262625;
-  --accent-hover: #3d3d3b;
+  /* Accent: ink itself. Filled controls are black pills. */
+  --accent: #151515;
+  --accent-hover: #363636;
   --accent-wash: rgba(0, 0, 0, 0.06);
 
+  /* Flat shape colours. Text on 1–4 is always --shape-ink; 5 is too dark for it, so it carries none. */
+  --shape-1: #39e75a;
+  --shape-2: #2fbd87;
+  --shape-3: #85e789;
+  --shape-4: #dcf4d2;
+  --shape-5: #127884;
+  --shape-ink: #151515;
+  /* The stitched cloth behind the welcome card */
+  --cloth: #b9d5fb;
+
   /* Chart chrome */
-  --grid: #d3d2ce;
-  --axis: #aeada9;
+  --grid: #e4e4e4;
+  --axis: #bbbbbb;
 
-  /* Course greys (fixed order, never cycled). Neighbours alternate dark and
-   * light so adjacent slots separate; the course name always rides alongside. */
-  --series-1: #2b2b2b;
-  --series-2: #9a9a9a;
-  --series-3: #4a4a4a;
-  --series-4: #b9b9b9;
-  --series-5: #2f2f2f;
-  --series-6: #848484;
-  --series-7: #646464;
-  --series-8: #a8a8a8;
+  /* Course colours (fixed order, never cycled). The course name always rides alongside. */
+  --series-1: #e07a52;
+  --series-2: #4d9acb;
+  --series-3: #c98a2b;
+  --series-4: #5f8f63;
+  --series-5: #d05f86;
+  --series-6: #7fa016;
+  --series-7: #2f6f9e;
+  --series-8: #a8502c;
 
-  /* Status (reserved; always shipped with icon + label). No hue anywhere: urgency is
-   * carried by full-strength ink, the icon shape and the words. */
-  --status-good: #5f5f5d;
-  --status-warning: #3a3a3a;
-  --status-serious: #3a3a3a;
-  --status-critical: var(--ink);
-  --success-text: #4a4a4a;
+  /* Status (reserved; always shipped with icon + label, never colour alone) */
+  --status-good: #3f7345;
+  --status-warning: #8a5a00;
+  --status-serious: #a34a12;
+  --status-critical: #b23317;
+  --success-text: #3f7345;
 
-  /* Shape & depth: square corners and no lift; tiles are cells of one ruled sheet.
-   * Small controls keep a 2px corner so they read as pressable, not printed. */
-  --board-gap: 0px;
+  /* Shape & depth: round and flat */
+  --board-gap: 12px;
   --page-gutter: clamp(12px, 1.6vw, 24px);
-  --radius-xl: 0px;
-  --radius-lg: 0px;
-  --radius-md: 2px;
-  --radius-sm: 2px;
-  --radius-pill: 2px;
+  --radius-xl: 24px;
+  --radius-lg: 20px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --radius-pill: 999px;
   --shadow-card: none;
   --shadow-hero: none;
   --shadow-sheet: 0 -10px 40px rgba(0, 0, 0, 0.16);
@@ -79,10 +83,9 @@
   --space-section: clamp(2.5rem, 2rem + 2vw, 4rem);
 
   /* Type */
-  /* One face everywhere: Space Mono (self-hosted, 400 and 700 only) */
-  --font-mono: 'Space Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  --font-ui: var(--font-mono);
-  --font-display: var(--font-mono);
+  /* One face everywhere: Hanken Grotesk (self-hosted, variable) */
+  --font-ui: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-ui);
 
   /* Motion */
   --duration-press: 100ms;
@@ -94,42 +97,43 @@
 /* Dark palette. data-theme is the resolved choice (System → device setting), set before first paint in index.html. */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #101010;
-  --surface: #1a1a1a;
-  --surface-inset: #242424;
-  --surface-raised: #212121;
-  --chrome: rgba(16, 16, 16, 0.78);
+  --bg: #222222;
+  --surface: #323232;
+  --surface-inset: #222222;
+  --surface-raised: #353535;
+  --chrome: rgba(34, 34, 34, 0.82);
   --scrim: rgba(0, 0, 0, 0.55);
   --hairline: rgba(255, 255, 255, 0.08);
   --hairline-strong: rgba(255, 255, 255, 0.15);
   --rule: rgba(255, 255, 255, 0.12);
-  --dots: rgba(255, 255, 255, 0.06);
 
-  --ink: #ececec;
-  --ink-2: #a0a0a0;
-  --ink-3: #7c7c7c;
-  --ink-on-fill: #141414;
+  --ink: #f4f4f4;
+  --ink-2: #b8b8b8;
+  --ink-3: #a0a0a0;
+  --ink-on-fill: #151515;
 
-  --accent: #ececec;
-  --accent-hover: #d2d2d2;
+  --accent: #ffffff;
+  --accent-hover: #dcdcdc;
   --accent-wash: rgba(255, 255, 255, 0.08);
 
-  --grid: #2b2b2b;
-  --axis: #444444;
+  --grid: #474747;
+  --axis: #707070;
 
-  --series-1: #cfcfcf;
-  --series-2: #7a7a7a;
-  --series-3: #bdbdbd;
-  --series-4: #5c5c5c;
-  --series-5: #d6d6d6;
-  --series-6: #8f8f8f;
-  --series-7: #a8a8a8;
-  --series-8: #6b6b6b;
+  --series-1: #eb9370;
+  --series-2: #7dbde4;
+  --series-3: #ebbe80;
+  --series-4: #8fb48f;
+  --series-5: #e58ba9;
+  --series-6: #cfee62;
+  --series-7: #5a9bcb;
+  --series-8: #c9704a;
 
-  --status-good: #8a8a8a;
-  --status-warning: #d0d0d0;
-  --status-serious: #d0d0d0;
-  --success-text: #bdbdbd;
+  --status-good: #9cc49b;
+  --status-warning: #ebbe80;
+  --status-serious: #eb9f6a;
+  --status-critical: #f39a7c;
+  --success-text: #9cc49b;
+  --cloth: #1c2a40;
 
   --shadow-sheet: 0 -10px 40px rgba(0, 0, 0, 0.6);
 }

@@ -1,13 +1,13 @@
 import { makeId } from '../../domain/ids'
 import { SERIES_SLOTS } from '../../components/charts/seriesColor'
+import { MAX_WEEKLY_BUDGET } from '../../domain/budget'
 import { timeToMinutes } from '../../domain/time'
+import { SLEEP_MAX_HOURS, type SleepPoint } from '../../domain/wellbeing'
 import {
   EVENT_KINDS,
   EXPENSE_CATEGORIES,
   SESSION_KINDS,
   TASK_KINDS,
-  type AppState,
-  type Assessment,
   type ClassSession,
   type Course,
   type Expense,
@@ -20,8 +20,6 @@ export type Result<T, K extends string> = { ok: true; value: T } | { ok: false; 
 
 const MAX_TEXT = 120
 const MAX_AMOUNT = 100_000
-const MAX_CREDITS = 12
-const FULL_WEIGHT = 100
 const DEFAULT_DUE_TIME = '23:59'
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/
@@ -151,40 +149,10 @@ export function validateClass(input: ClassInput, courses: readonly Course[]): Re
   }))
 }
 
-/* ---------- Graded assessment ---------- */
-export interface AssessmentInput {
-  courseId: string
-  title: string
-  weight: string
-  score: string
-}
-
-export function validateAssessment(
-  input: AssessmentInput,
-  state: Pick<AppState, 'courses' | 'assessments'>,
-): Result<Assessment, keyof AssessmentInput> {
-  const errors: Errors<keyof AssessmentInput> = {}
-  const title = clean(input.title)
-  const weight = parseNumber(input.weight)
-  const score = parseNumber(input.score)
-  const usedWeight = state.assessments.filter((a) => a.courseId === input.courseId).reduce((sum, a) => sum + a.weight, 0)
-  const available = FULL_WEIGHT - usedWeight
-
-  if (!state.courses.some((c) => c.id === input.courseId)) errors.courseId = 'Choose a course'
-  if (!title) errors.title = 'Name it (e.g. "Quiz 3")'
-  if (weight === null || weight <= 0) errors.weight = 'Enter a weight above 0%'
-  else if (weight > available) errors.weight = `Only ${available}% of this course is left to assign`
-  if (input.score.trim() !== '' && (score === null || score < 0 || score > FULL_WEIGHT)) errors.score = 'Score is a percentage, 0–100'
-
-  return finish(errors, () => ({ id: makeId(), courseId: input.courseId, title, weight: weight ?? 0, score }))
-}
-
 /* ---------- Course ---------- */
 export interface CourseInput {
   code: string
   name: string
-  credits: string
-  target: string
 }
 
 /** First unused categorical slot, in fixed order. Past the palette, a neutral slot (never cycled). */
@@ -194,25 +162,35 @@ export function nextColorSlot(courses: readonly Course[]): number {
   return free ?? SERIES_SLOTS
 }
 
-export function validateCourse(input: CourseInput, courses: readonly Course[]): Result<Course, keyof CourseInput> {
+/** editingId: the course being edited, which may keep its own code. */
+export function validateCourse(input: CourseInput, courses: readonly Course[], editingId?: string): Result<Course, keyof CourseInput> {
   const errors: Errors<keyof CourseInput> = {}
   const code = clean(input.code).toUpperCase()
   const name = clean(input.name)
-  const credits = parseNumber(input.credits)
-  const target = parseNumber(input.target)
 
   if (!code) errors.code = 'Enter a course code'
-  else if (courses.some((c) => c.code.toUpperCase() === code)) errors.code = 'You already have this course'
+  else if (courses.some((c) => c.id !== editingId && c.code.toUpperCase() === code)) errors.code = 'You already have this course'
   if (!name) errors.name = 'Enter the course name'
-  if (credits === null || credits <= 0 || credits > MAX_CREDITS) errors.credits = `Credits between 0 and ${MAX_CREDITS}`
-  if (target === null || target <= 0 || target > FULL_WEIGHT) errors.target = 'Target is a percentage, 1–100'
 
   return finish(errors, () => ({
     id: makeId(),
     code,
     name,
-    credits: credits ?? 0,
     colorSlot: nextColorSlot(courses),
-    targetPercent: target ?? 0,
   }))
+}
+
+/* ---------- Weekly budget ---------- */
+export function validateBudget(input: { weeklyBudget: string }): Result<number, 'weeklyBudget'> {
+  const amount = parseNumber(input.weeklyBudget)
+  const valid = amount !== null && amount > 0 && amount <= MAX_WEEKLY_BUDGET
+  return valid ? { ok: true, value: amount } : { ok: false, errors: { weeklyBudget: 'Enter a weekly amount above zero' } }
+}
+
+/* ---------- Nights of sleep, keyed by date ---------- */
+export function validateSleep(input: Record<string, string>): Result<SleepPoint[], string> {
+  const nights = Object.entries(input).map(([date, raw]) => ({ date, raw, hours: parseNumber(raw) }))
+  const isValid = (n: (typeof nights)[number]) => n.raw.trim() === '' || (n.hours !== null && n.hours >= 0 && n.hours <= SLEEP_MAX_HOURS)
+  const errors = Object.fromEntries(nights.filter((n) => !isValid(n)).map((n) => [n.date, `0–${SLEEP_MAX_HOURS} hours`]))
+  return finish(errors, () => nights.map(({ date, hours }) => ({ date, hours })))
 }

@@ -64,10 +64,7 @@ export function DataSection() {
   }
 
   return (
-    <SettingsSection
-      id="data"
-      description="Everything is stored only in this browser. Nothing is uploaded, so keep a backup before you switch devices."
-    >
+    <SettingsSection id="data" description="Stored only in this browser, so keep a backup.">
       <div className="settings-rows">
         <div className="settings-row">
           <div className="row-main">

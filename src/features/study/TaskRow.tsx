@@ -9,6 +9,8 @@ import type { Course, Severity, Task } from '../../domain/types'
 import { useStore } from '../../state/StoreProvider'
 import { useUndoableRemove } from '../../state/useUndoableRemove'
 import { ROW_MOTION } from '../../lib/motion'
+import { RowActions } from '../../components/ui/RowActions'
+import { useEdit } from '../edit/EditContext'
 
 const URGENCY_SEVERITY: Partial<Record<Urgency, Severity>> = {
   overdue: 'critical',
@@ -25,6 +27,7 @@ interface Props {
 export function TaskRow({ task, course, now, removable = false }: Props) {
   const { dispatch } = useStore()
   const remove = useUndoableRemove()
+  const edit = useEdit()
   const severity = URGENCY_SEVERITY[taskUrgency(task, now)]
   const dueText = relativeDue(parseDateTime(task.due), now)
 
@@ -76,7 +79,16 @@ export function TaskRow({ task, course, now, removable = false }: Props) {
           )}
         </div>
       </div>
-      {removable && (
+      {removable && !task.source && (
+        <RowActions
+          editLabel={`Edit "${task.title}"`}
+          deleteLabel={`Delete "${task.title}"`}
+          onEdit={() => edit({ kind: 'task', id: task.id })}
+          onDelete={() => remove.task(task.id)}
+        />
+      )}
+      {/* Imported tasks are edited where they came from; the next sync would undo an edit made here */}
+      {removable && task.source && (
         <span className="row-actions">
           <button
             type="button"

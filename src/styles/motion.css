@@ -10,7 +10,7 @@
   view-transition-name: app-header;
 }
 
-.side-nav {
+.sidebar {
   view-transition-name: side-nav;
 }
 
@@ -76,7 +76,7 @@ html[data-transition='page']::view-transition-new(root) {
 
 /* ---------- Bars draw in from the left when they first appear ---------- */
 .meter-fill,
-.category-fill {
+.category-strip {
   transform-origin: left center;
   animation: bar-grow 700ms var(--ease-out) 120ms both;
 }
@@ -94,7 +94,7 @@ html[data-transition='page']::view-transition-new(root) {
   }
 
   .meter-fill,
-  .category-fill {
+  .category-strip {
     animation: none;
   }
 

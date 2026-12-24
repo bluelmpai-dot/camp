@@ -133,7 +133,7 @@
 .tour-focus-option:has(input:checked) {
   border-color: var(--accent);
   box-shadow: inset 0 0 0 1px var(--accent);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .tour-focus-option:has(input:focus-visible) {

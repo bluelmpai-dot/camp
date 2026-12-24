@@ -7,9 +7,9 @@
   border-radius: var(--radius-sm);
   background: var(--accent);
   color: var(--ink-on-fill);
-  font-family: var(--font-mono);
+  font-family: var(--font-ui);
   font-size: 0.8125rem;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
 }
 
@@ -59,7 +59,7 @@
 
 .account-option-label {
   display: block;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .account-option .t-caption {
@@ -92,7 +92,7 @@
 
 .account-name {
   margin: 0;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* ---------- Outlook tile ---------- */
@@ -151,7 +151,7 @@ a.mail-link:hover {
 
 .mail-row[data-unread='true'] .mail-subject {
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .mail-time {

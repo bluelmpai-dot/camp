@@ -1,0 +1,43 @@
+/* ---------- Edit and delete on the board ---------- */
+.row-actions {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 2px;
+}
+
+.budget-figure {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.edit-sheet {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.list-more {
+  justify-self: start;
+  margin-top: var(--space-2);
+}
+
+@media (hover: none) {
+  .agenda-item .row-actions {
+    opacity: 1;
+  }
+}
+
+/* Edit and delete sit side by side, so on touch each gets the full 44px */
+@media (pointer: coarse) {
+  .row-actions .icon-btn.subtle,
+  .budget-figure .icon-btn.subtle,
+  .card-head .icon-btn.subtle {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .row-actions {
+    gap: 0;
+  }
+}

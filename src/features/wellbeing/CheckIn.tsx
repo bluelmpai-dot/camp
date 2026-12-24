@@ -1,12 +1,13 @@
+import { WeekBars } from '../../components/charts/WeekBars'
 import { Card } from '../../components/ui/Card'
 import { Icon, type IconName } from '../../components/ui/Icon'
 import type { DayLog } from '../../domain/types'
-import { logFor } from '../../domain/wellbeing'
+import { lastNDays, logFor, SLEEP_MAX_HOURS, SLEEP_WINDOW_DAYS } from '../../domain/wellbeing'
 import { useStore } from '../../state/StoreProvider'
+import { useUndoableRemove } from '../../state/useUndoableRemove'
 
 const MOODS = ['Rough', 'Low', 'Okay', 'Good', 'Great'] as const
 const SLEEP_STEP = 0.5
-const SLEEP_MAX = 14
 const EXERCISE_STEP = 15
 const EXERCISE_MAX = 300
 const WATER_MAX = 16
@@ -17,16 +18,20 @@ interface StepperProps {
   readonly value: number
   readonly display: string
   readonly step: number
+  /** The last seven days, ending today. */
+  readonly days: readonly { readonly date: string; readonly value: number }[]
+  readonly today: string
+  readonly unit: string
   readonly max: number
   readonly onChange: (value: number) => void
 }
 
-function Stepper({ icon, label, value, display, step, max, onChange }: StepperProps) {
+function Stepper({ icon, label, value, display, step, max, days, today, unit, onChange }: StepperProps) {
   const noun = label.toLowerCase()
   return (
     <div className="stepper">
       <span className="stepper-label">
-        <Icon name={icon} size={16} /> {label}
+        <Icon name={icon} size={18} /> {label}
       </span>
       <div className="stepper-controls">
         <button
@@ -51,22 +56,46 @@ function Stepper({ icon, label, value, display, step, max, onChange }: StepperPr
           <Icon name="plus" size={14} />
         </button>
       </div>
+      <WeekBars days={days} today={today} label={`${label}, last ${days.length} days`} format={(v) => `${v}${unit}`} />
     </div>
   )
 }
 
 export function CheckIn({ today }: { today: string }) {
   const { state, dispatch } = useStore()
-  const log: DayLog = logFor(state.logs, today) ?? { date: today }
+  const remove = useUndoableRemove()
+  const logged = logFor(state.logs, today)
+  const log: DayLog = logged ?? { date: today }
   const goal = state.settings.waterGoalGlasses
   const update = (patch: Omit<DayLog, 'date'>) => dispatch({ type: 'log/upsert', log: { date: today, ...patch } })
+
+  const week = (value: (l: DayLog | undefined) => number | undefined) =>
+    lastNDays(today, SLEEP_WINDOW_DAYS).map((date) => ({ date, value: value(logFor(state.logs, date)) ?? 0 }))
 
   const water = log.waterGlasses ?? 0
   const sleep = log.sleepHours ?? 0
   const exercise = log.exerciseMinutes ?? 0
 
   return (
-    <Card area="checkin" icon="drop" title="Daily check-in" caption="Takes ten seconds">
+    <Card
+      area="checkin"
+      tone="accent"
+      icon="drop"
+      title="Daily check-in"
+      caption="Takes ten seconds"
+      action={
+        logged && (
+          <button
+            type="button"
+            className="icon-btn subtle pressable"
+            aria-label="Clear today's check-in"
+            onClick={() => remove.checkIn(today)}
+          >
+            <Icon name="trash" size={15} />
+          </button>
+        )
+      }
+    >
       <div className="checkin">
         <Stepper
           icon="moon"
@@ -74,7 +103,10 @@ export function CheckIn({ today }: { today: string }) {
           value={sleep}
           display={`${sleep}h`}
           step={SLEEP_STEP}
-          max={SLEEP_MAX}
+          days={week((l) => l?.sleepHours)}
+          today={today}
+          unit="h"
+          max={SLEEP_MAX_HOURS}
           onChange={(v) => update({ sleepHours: v })}
         />
         <Stepper
@@ -83,6 +115,9 @@ export function CheckIn({ today }: { today: string }) {
           value={water}
           display={`${water}/${goal}`}
           step={1}
+          days={week((l) => l?.waterGlasses)}
+          today={today}
+          unit=" glasses"
           max={WATER_MAX}
           onChange={(v) => update({ waterGlasses: v })}
         />
@@ -92,6 +127,9 @@ export function CheckIn({ today }: { today: string }) {
           value={exercise}
           display={`${exercise}m`}
           step={EXERCISE_STEP}
+          days={week((l) => l?.exerciseMinutes)}
+          today={today}
+          unit="m"
           max={EXERCISE_MAX}
           onChange={(v) => update({ exerciseMinutes: v })}
         />

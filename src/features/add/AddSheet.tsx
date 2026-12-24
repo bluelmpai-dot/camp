@@ -7,14 +7,13 @@ import { useStore } from '../../state/StoreProvider'
 import { ADD_KINDS, STUDY_ONLY_KINDS, type AddKind } from './addKinds'
 import type { FormProps } from './FormActions'
 import { ClassForm, EventForm, ExpenseForm } from './LifeForms'
-import { CourseForm, GradeForm, TaskForm } from './StudyForms'
+import { CourseForm, TaskForm } from './StudyForms'
 
 const FORMS: Record<AddKind, ComponentType<FormProps>> = {
   Task: TaskForm,
   Expense: ExpenseForm,
   Event: EventForm,
   Class: ClassForm,
-  Grade: GradeForm,
   Course: CourseForm,
 }
 

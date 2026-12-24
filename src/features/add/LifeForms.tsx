@@ -1,22 +1,28 @@
 import { SelectField, TextField } from '../../components/ui/Field'
-import { EVENT_KINDS, EXPENSE_CATEGORIES, SESSION_KINDS } from '../../domain/types'
+import { EVENT_KINDS, EXPENSE_CATEGORIES, SESSION_KINDS, type ClassSession, type Expense, type LifeEvent } from '../../domain/types'
 import { useStore } from '../../state/StoreProvider'
-import { FormActions, type FormProps } from './FormActions'
+import { formCopy, FormActions, type FormProps } from './FormActions'
 import { useFields } from './useFields'
 import { validateClass, validateEvent, validateExpense } from './validation'
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const
 
-export function ExpenseForm({ today, onDone, onSaved }: FormProps) {
+const expenseFields = (e: Expense | undefined, today: string) =>
+  e
+    ? { amount: String(e.amount), category: e.category, note: e.note, date: e.date }
+    : { amount: '', category: 'Food', note: '', date: today }
+
+export function ExpenseForm({ editing, today, onDone, onSaved }: FormProps<Expense>) {
   const { state, dispatch } = useStore()
-  const { bind, submit } = useFields({ amount: '', category: 'Food', note: '', date: today })
+  const { bind, submit } = useFields(expenseFields(editing, today))
+  const copy = formCopy(editing, 'Log expense', 'Expense added')
+  const save = (expense: Expense) => {
+    dispatch(editing ? { type: 'expense/update', expense: { ...expense, id: editing.id } } : { type: 'expense/add', expense })
+    onSaved(copy.saved)
+  }
 
   return (
-    <form
-      className="form"
-      noValidate
-      onSubmit={submit(validateExpense, (expense) => (dispatch({ type: 'expense/add', expense }), onSaved('Expense added')))}
-    >
+    <form className="form" noValidate onSubmit={submit(validateExpense, save)}>
       <TextField
         label={`Amount (${state.settings.currency})`}
         type="number"
@@ -35,21 +41,26 @@ export function ExpenseForm({ today, onDone, onSaved }: FormProps) {
         <TextField label="Date" type="date" {...bind('date')} />
         <TextField className="full" label="Note (optional)" placeholder="e.g. Lunch with Sam" autoComplete="off" {...bind('note')} />
       </div>
-      <FormActions submitLabel="Log expense" onCancel={onDone} />
+      <FormActions submitLabel={copy.submit} onCancel={onDone} />
     </form>
   )
 }
 
-export function EventForm({ today, onDone, onSaved }: FormProps) {
+const eventFields = (e: LifeEvent | undefined, today: string) =>
+  e
+    ? { title: e.title, date: e.date, start: e.start, end: e.end, location: e.location, kind: e.kind }
+    : { title: '', date: today, start: '18:00', end: '19:00', location: '', kind: 'Social' }
+
+export function EventForm({ editing, today, onDone, onSaved }: FormProps<LifeEvent>) {
   const { dispatch } = useStore()
-  const { bind, submit } = useFields({ title: '', date: today, start: '18:00', end: '19:00', location: '', kind: 'Social' })
+  const { bind, submit } = useFields(eventFields(editing, today))
+  const save = (event: LifeEvent) => {
+    dispatch(editing ? { type: 'event/update', event: { ...event, id: editing.id } } : { type: 'event/add', event })
+    onSaved(formCopy(editing, '', `Added "${event.title}"`).saved)
+  }
 
   return (
-    <form
-      className="form"
-      noValidate
-      onSubmit={submit(validateEvent, (event) => (dispatch({ type: 'event/add', event }), onSaved(`Added "${event.title}"`)))}
-    >
+    <form className="form" noValidate onSubmit={submit(validateEvent, save)}>
       <TextField label="What's happening?" placeholder="e.g. Shift at the café" autoComplete="off" {...bind('title')} />
       <div className="form-grid">
         <SelectField label="Type" {...bind('kind')}>
@@ -62,33 +73,29 @@ export function EventForm({ today, onDone, onSaved }: FormProps) {
         <TextField label="Ends" type="time" {...bind('end')} />
         <TextField className="full" label="Where (optional)" autoComplete="off" {...bind('location')} />
       </div>
-      <FormActions submitLabel="Add to schedule" onCancel={onDone} />
+      <FormActions submitLabel={formCopy(editing, 'Add to schedule', '').submit} onCancel={onDone} />
     </form>
   )
 }
 
-export function ClassForm({ onDone, onSaved }: FormProps) {
+const classFields = (c: ClassSession | undefined, firstCourse: string) =>
+  c
+    ? { courseId: c.courseId, weekday: String(c.weekday), start: c.start, end: c.end, location: c.location, kind: c.kind }
+    : { courseId: firstCourse, weekday: '1', start: '09:00', end: '10:00', location: '', kind: 'Lecture' }
+
+export function ClassForm({ editing, onDone, onSaved }: FormProps<ClassSession>) {
   const { state, dispatch } = useStore()
-  const { bind, submit } = useFields({
-    courseId: state.courses[0]?.id ?? '',
-    weekday: '1',
-    start: '09:00',
-    end: '10:00',
-    location: '',
-    kind: 'Lecture',
-  })
+  const { bind, submit } = useFields(classFields(editing, state.courses[0]?.id ?? ''))
+  const copy = formCopy(editing, 'Add to timetable', 'Class added to your timetable')
+  const save = (session: ClassSession) => {
+    dispatch(editing ? { type: 'class/update', session: { ...session, id: editing.id } } : { type: 'class/add', session })
+    onSaved(copy.saved)
+  }
 
   if (state.courses.length === 0) return <p className="empty">Add a course first, then put its classes on your timetable.</p>
 
   return (
-    <form
-      className="form"
-      noValidate
-      onSubmit={submit(
-        (v) => validateClass(v, state.courses),
-        (session) => (dispatch({ type: 'class/add', session }), onSaved('Class added to your timetable')),
-      )}
-    >
+    <form className="form" noValidate onSubmit={submit((v) => validateClass(v, state.courses), save)}>
       <div className="form-grid">
         <SelectField className="full" label="Course" {...bind('courseId')}>
           {state.courses.map((c) => (
@@ -113,7 +120,7 @@ export function ClassForm({ onDone, onSaved }: FormProps) {
         <TextField label="Ends" type="time" {...bind('end')} />
         <TextField className="full" label="Room (optional)" autoComplete="off" {...bind('location')} />
       </div>
-      <FormActions submitLabel="Add to timetable" onCancel={onDone} />
+      <FormActions submitLabel={copy.submit} onCancel={onDone} />
     </form>
   )
 }

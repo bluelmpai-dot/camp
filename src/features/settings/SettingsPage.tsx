@@ -1,5 +1,6 @@
 import { SETTINGS_SECTIONS, type SettingsSectionId } from '../../app/route'
 import { ErrorBoundary } from '../../components/ErrorBoundary'
+import { ShapeRange } from '../../components/ShapeRange'
 import { Icon } from '../../components/ui/Icon'
 import { AccountSection } from './AccountSection'
 import { DataSection } from './DataSection'
@@ -14,7 +15,7 @@ interface Props {
   readonly onTour: () => void
 }
 
-/** The sheet's index: a ruled column on wide screens, a row of tabs that scrolls sideways on phones. */
+/** The page's index: a column on wide screens, a row of tabs that scrolls sideways on phones. */
 function SettingsNav({ current, onSection, onBack }: Props) {
   return (
     <nav className="settings-nav" aria-label="Settings sections">
@@ -23,7 +24,7 @@ function SettingsNav({ current, onSection, onBack }: Props) {
         <span>Back to dashboard</span>
       </button>
       <ul className="settings-nav-list">
-        {SETTINGS_SECTIONS.map((s, i) => (
+        {SETTINGS_SECTIONS.map((s) => (
           <li key={s.id}>
             <button
               type="button"
@@ -31,10 +32,7 @@ function SettingsNav({ current, onSection, onBack }: Props) {
               aria-current={s.id === current ? 'location' : undefined}
               onClick={() => onSection(s.id)}
             >
-              <span className="settings-nav-number" aria-hidden="true">
-                {String(i + 1).padStart(2, '0')}
-              </span>
-              <span>{s.label}</span>
+              {s.label}
             </button>
           </li>
         ))}
@@ -47,10 +45,13 @@ export function SettingsPage(props: Props) {
   return (
     <main id="main" className="page settings-page" aria-labelledby="settings-title">
       <div className="page-intro">
-        <p className="t-caption page-intro-date">Your account and this device</p>
-        <h1 className="page-intro-title" id="settings-title" tabIndex={-1}>
-          Settings
-        </h1>
+        <div>
+          <p className="t-caption page-intro-date">Your account and this device</p>
+          <h1 className="page-intro-title" id="settings-title" tabIndex={-1}>
+            Settings
+          </h1>
+        </div>
+        <ShapeRange page="settings" />
       </div>
       <div className="settings-layout">
         <SettingsNav {...props} />

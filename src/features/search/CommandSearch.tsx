@@ -130,7 +130,7 @@ export function CommandSearch({ items, onDismiss, onRun }: Props) {
           </ul>
         ) : (
           <p className="search-empty t-caption">
-            No matches for “{query.trim()}”. Try a section like Grades or Budget, a course code, or the name of a task.
+            No matches for “{query.trim()}”. Try a section like Timetable or Budget, a course code, or the name of a task.
           </p>
         )}
         <p className="search-foot t-caption" aria-hidden="true">

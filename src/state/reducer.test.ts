@@ -53,7 +53,7 @@ describe('reducer', () => {
     expect(s2.habits[0].doneDates).toEqual([])
   })
 
-  it('adds and removes expenses, events, classes and assessments', () => {
+  it('adds and removes expenses, events and classes', () => {
     let s = makeState()
     s = reducer(s, { type: 'expense/add', expense: { id: 'x', date: '2026-12-12', amount: 4, category: 'Food', note: 'Coffee' } })
     s = reducer(s, {
@@ -64,15 +64,13 @@ describe('reducer', () => {
       type: 'class/add',
       session: { id: 'c', courseId: 'c1', weekday: 1, start: '09:00', end: '10:00', location: '', kind: 'Lab' },
     })
-    s = reducer(s, { type: 'assessment/add', assessment: { id: 'a', courseId: 'c1', title: 'Quiz', weight: 5, score: 90 } })
     s = reducer(s, { type: 'course/add', course: { id: 'c9', code: 'ART1', name: 'Art', credits: 2, colorSlot: 2, targetPercent: 70 } })
-    expect([s.expenses.length, s.events.length, s.classes.length, s.assessments.length, s.courses.length]).toEqual([1, 1, 1, 1, 3])
+    expect([s.expenses.length, s.events.length, s.classes.length, s.courses.length]).toEqual([1, 1, 1, 3])
 
     s = reducer(s, { type: 'expense/remove', id: 'x' })
     s = reducer(s, { type: 'event/remove', id: 'e' })
     s = reducer(s, { type: 'class/remove', id: 'c' })
-    s = reducer(s, { type: 'assessment/remove', id: 'a' })
-    expect([s.expenses.length, s.events.length, s.classes.length, s.assessments.length]).toEqual([0, 0, 0, 0])
+    expect([s.expenses.length, s.events.length, s.classes.length]).toEqual([0, 0, 0])
   })
 
   it('updates settings and replaces the whole state', () => {

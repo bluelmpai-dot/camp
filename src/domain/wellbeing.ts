@@ -2,6 +2,10 @@ import { addDays } from './time'
 import type { DayLog, Habit, ISODate } from './types'
 
 /** n dates ending today, oldest first. */
+/** The nights shown, and editable, on the sleep tile. */
+export const SLEEP_WINDOW_DAYS = 7
+export const SLEEP_MAX_HOURS = 14
+
 export function lastNDays(today: ISODate, n: number): ISODate[] {
   return Array.from({ length: n }, (_, i) => addDays(today, i - (n - 1)))
 }

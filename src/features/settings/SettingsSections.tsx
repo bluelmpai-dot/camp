@@ -21,10 +21,7 @@ const toLabel = (preference: ThemePreference) => APPEARANCE_LABELS.find((l) => t
 export function AppearanceSection() {
   const { preference, setPreference } = useTheme()
   return (
-    <SettingsSection
-      id="appearance"
-      description="Pick a style, then light or dark, and whether clicks make a sound. System follows your device, including dark mode at night."
-    >
+    <SettingsSection id="appearance" description="System follows your device.">
       <StylePicker />
       <div className="appearance-mode">
         <p className="field-label">Mode</p>
@@ -45,48 +42,45 @@ export function ConnectionsSection() {
   const google = useGoogleCalendar()
   const outlook = useOutlook()
   return (
-    <SettingsSection id="connections" description="Bring in your inbox, assignments and calendar. Every connection is read-only.">
+    <SettingsSection id="connections" description="Read-only, always.">
       <div className="settings-connections">
         <ConnectionCard
           api={outlook}
           title="Outlook"
-          description="Your newest email and unread count, on the board. Read-only: subjects and senders, never message bodies."
+          description="Your newest email. Subjects and senders only."
           icon="mail"
           noun="message"
           skippedReason="unreadable"
           setupHint={
             <>
-              Outlook isn't set up for this copy of the app. Register an app in Microsoft Entra and set <code>VITE_MS_CLIENT_ID</code> (see
-              the README).
+              Outlook isn't set up yet. Set <code>VITE_MS_CLIENT_ID</code> (see the README).
             </>
           }
         />
         <ConnectionCard
           api={teams}
           title="Microsoft Teams"
-          description="Assignments from your classes, with due dates and hand-in status. Needs a school account."
+          description="Assignments and due dates. Needs a school account."
           icon="link"
           noun="assignment"
           skippedReason="without a due date"
           setupHint={
             <>
-              Teams sync isn't set up for this copy of the app. Register an app in Microsoft Entra and set <code>VITE_MS_CLIENT_ID</code>{' '}
-              (see the README).
+              Teams sync isn't set up yet. Set <code>VITE_MS_CLIENT_ID</code> (see the README).
             </>
           }
         />
         <ConnectionCard
           api={google}
           title="Google Calendar"
-          description="Events from your primary calendar, last week to six weeks ahead, on your schedule and timetable."
+          description="Events on your schedule and timetable."
           icon="calendar"
           noun="event"
           skippedReason="all-day, declined or duplicate"
           idleHint="Connected · tap Sync now to refresh"
           setupHint={
             <>
-              Google Calendar sync isn't set up for this copy of the app. Create an OAuth client in Google Cloud and set{' '}
-              <code>VITE_GOOGLE_CLIENT_ID</code> (see the README).
+              Google Calendar sync isn't set up yet. Set <code>VITE_GOOGLE_CLIENT_ID</code> (see the README).
             </>
           }
         />
@@ -97,7 +91,7 @@ export function ConnectionsSection() {
 
 export function ShortcutsSection() {
   return (
-    <SettingsSection id="shortcuts" description="Move around CAMP without the mouse.">
+    <SettingsSection id="shortcuts" description="Move around without the mouse.">
       <dl className="shortcut-list">
         {SHORTCUTS.map((s) => (
           <div className="shortcut-row" key={`${s.keys.join('+')}-${s.action}`}>
@@ -119,10 +113,7 @@ export function ShortcutsSection() {
 
 export function AboutSection({ onTour }: { readonly onTour: () => void }) {
   return (
-    <SettingsSection
-      id="about"
-      description="One board to keep your days on track: plans, deadlines, money and rest, whether you study, work or both."
-    >
+    <SettingsSection id="about" description="One board for your days.">
       <dl className="about-list">
         <div className="settings-row">
           <dt className="t-caption">Version</dt>

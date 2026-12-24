@@ -97,7 +97,7 @@ const METHOD_LABEL: Readonly<Record<AuthUser['method'], string>> = { email: 'ema
 function CampAccount({ auth }: { readonly auth: AuthApi }) {
   const user = auth.user
   return (
-    <SettingsSection id="account" description="The account you sign in to CAMP with. Your board itself stays on this device.">
+    <SettingsSection id="account" description="Your board itself stays on this device.">
       {user && (
         <div className="account-card">
           <span className="account-avatar account-avatar-lg" aria-hidden="true">
@@ -125,7 +125,7 @@ export function AccountSection() {
 function ProfileAccount() {
   const { account, error } = useAccount()
   return (
-    <SettingsSection id="account" description="Sign in so CAMP knows who you are. It only reads your name and email.">
+    <SettingsSection id="account" description="CAMP only reads your name and email.">
       {account ? <SignedIn /> : <SignedOut />}
       {error && (
         <p className="field-error" role="alert">

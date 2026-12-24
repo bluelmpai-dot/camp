@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import { seriesColor } from '../../components/charts/seriesColor'
 import { Card } from '../../components/ui/Card'
 import { Icon } from '../../components/ui/Icon'
+import { RowActions } from '../../components/ui/RowActions'
 import { weekTimetable, type TimetableBlock, type TimetableDay } from '../../domain/timetable'
 import {
   addDays,
@@ -18,10 +19,12 @@ import {
 import type { ISODate } from '../../domain/types'
 import { focusOf, studies, timetableTitle } from '../../domain/focus'
 import { useStore } from '../../state/StoreProvider'
+import { useUndoableRemove } from '../../state/useUndoableRemove'
+import { useEdit } from '../edit/EditContext'
 import type { OpenAdd } from '../add/addKinds'
 
 /** Blocks shorter than this hide their room line so the title never clips. */
-const COMPACT_BLOCK_MINUTES = 55
+const COMPACT_BLOCK_MINUTES = 65
 
 interface Props {
   readonly now: Date
@@ -111,6 +114,30 @@ function DayColumn({ day, today, nowMin, startHour, endHour, onPick }: DayColumn
   )
 }
 
+/** What each colour stands for, and where a course is edited or deleted. */
+function CourseKey() {
+  const { state } = useStore()
+  const edit = useEdit()
+  const remove = useUndoableRemove()
+  if (state.courses.length === 0) return null
+  return (
+    <ul className="course-key" aria-label="Courses">
+      {state.courses.map((c) => (
+        <li key={c.id} title={c.name}>
+          <span className="swatch" style={{ '--swatch': seriesColor(c.colorSlot) } as CSSProperties} />
+          <span className="course-key-code">{c.code}</span>
+          <RowActions
+            editLabel={`Edit ${c.code}`}
+            deleteLabel={`Delete ${c.code}`}
+            onEdit={() => edit({ kind: 'course', id: c.id })}
+            onDelete={() => remove.course(c.id)}
+          />
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 /** The weekly class timetable: a time grid of every class and event, coloured by course. */
 export function WeekTimetable({ now, date, onDateChange, onPickDay, onAdd }: Props) {
   const { state } = useStore()
@@ -193,6 +220,7 @@ export function WeekTimetable({ now, date, onDateChange, onPickDay, onAdd }: Pro
           ))}
         </div>
       </div>
+      {studies(focus) && <CourseKey />}
     </Card>
   )
 }

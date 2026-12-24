@@ -10,7 +10,9 @@ import { StoreProvider } from './state/StoreProvider'
 // Saturday 12 Dec 2026, 14:00 local
 const NOW = new Date(2026, 11, 12, 14, 0)
 
-function renderApp(state: AppState = createDemoState(NOW)) {
+/** Opens one page of the app: '' is Today, otherwise its address after "#/". */
+function renderApp(page = '', state: AppState = createDemoState(NOW)) {
+  window.history.replaceState(null, '', page ? `/#/${page}` : '/')
   return render(
     <StoreProvider initialState={state}>
       <App />
@@ -37,12 +39,12 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: /things need you/ })).toBeInTheDocument()
     expect(screen.getByText('Reading response: memory & sleep is overdue')).toBeInTheDocument()
     expect(screen.getByText('Up next')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: "This week's budget" })).toBeInTheDocument()
   })
 
-  it('keeps the top bar to the brand, search and three actions, with the greeting and date in the page', () => {
+  it('heads the sidebar with the brand, search and three actions, with the greeting and date in the page', () => {
     const { container } = renderApp()
     const bar = container.querySelector<HTMLElement>('.app-header')!
+    expect(bar.closest('.sidebar')).toContainElement(screen.getByRole('navigation', { name: 'Sections' }))
     expect(within(bar).getByText('CAMP')).toBeInTheDocument()
     expect(bar.querySelector('.brand-mark')).toHaveAttribute('aria-hidden', 'true')
     expect(bar).not.toHaveTextContent(/campus|myboard/i)
@@ -50,7 +52,7 @@ describe('App', () => {
       within(bar)
         .getAllByRole('button')
         .map((b) => b.getAttribute('aria-label') ?? b.textContent),
-    ).toEqual(['Search', 'Switch to dark mode', 'Settings', 'Add'])
+    ).toEqual(['Switch to dark mode', 'Settings', 'Search', 'Add'])
     expect(within(bar).queryByRole('heading')).not.toBeInTheDocument()
     const main = screen.getByRole('main')
     expect(within(main).getByRole('heading', { level: 1 })).toHaveTextContent('Good afternoon, Alex')
@@ -58,14 +60,14 @@ describe('App', () => {
   })
 
   it("marks only today's sleep bar so it can stand out in full ink", () => {
-    const { container } = renderApp()
+    const { container } = renderApp('wellbeing')
     const bars = [...container.querySelectorAll('.chart .bar')]
     expect(bars.length).toBeGreaterThan(1)
     expect(bars.filter((b) => b.getAttribute('data-today') === 'true')).toHaveLength(1)
   })
 
   it('shows what is happening right now on the schedule', () => {
-    renderApp()
+    renderApp('study')
     const schedule = screen.getByRole('heading', { name: 'Schedule' }).closest('article') as HTMLElement
     expect(within(schedule).getByText(/Next · in 2h/)).toBeInTheDocument()
     expect(within(schedule).getByText('Café shift')).toBeInTheDocument()
@@ -73,7 +75,7 @@ describe('App', () => {
 
   it('completes a task from the list', async () => {
     const user = userEvent.setup()
-    renderApp()
+    renderApp('study')
     const tasks = screen.getByRole('heading', { name: 'Tasks & assignments' }).closest('article') as HTMLElement
     const checkbox = within(tasks).getByRole('checkbox', { name: /Mark "Problem set 9" done/ })
     await user.click(checkbox)
@@ -84,7 +86,7 @@ describe('App', () => {
 
   it('adds an expense through the sheet and validates the amount', async () => {
     const user = userEvent.setup()
-    renderApp()
+    renderApp('money')
     await user.click(screen.getByRole('button', { name: 'Spend' }))
     const dialog = await screen.findByRole('dialog', { name: 'Add' })
 
@@ -100,22 +102,22 @@ describe('App', () => {
 
   it('logs water from the daily check-in', async () => {
     const user = userEvent.setup()
-    renderApp()
+    renderApp('wellbeing')
     expect(screen.getByLabelText('Water: 3/8')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'More water' }))
     expect(screen.getByLabelText('Water: 4/8')).toBeInTheDocument()
   })
 
-  it('guides a brand-new student with empty states', () => {
-    renderApp(createEmptyState())
+  it('guides a brand-new student with empty states', async () => {
+    renderApp('', createEmptyState())
     expect(screen.getByRole('heading', { name: 'All clear today' })).toBeInTheDocument()
+    await userEvent.click(screen.getAllByRole('button', { name: 'Work & study' })[0])
     expect(screen.getByText('Nothing scheduled — a free day.')).toBeInTheDocument()
-    expect(screen.getByText('Add your courses to track grades.')).toBeInTheDocument()
   })
 
   it('persists changes to local storage', async () => {
     const user = userEvent.setup()
-    renderApp()
+    renderApp('wellbeing')
     await user.click(screen.getByRole('button', { name: 'More water' }))
     const saved = JSON.parse(window.localStorage.getItem('student-dashboard:v1') ?? '{}') as AppState
     expect(saved.logs.find((l) => l.date === '2026-12-12')?.waterGlasses).toBe(4)

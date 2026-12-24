@@ -54,7 +54,7 @@ function EmptyState({ outlook }: { outlook: OutlookApi }) {
   if (!outlook.configured)
     return (
       <p className="t-caption connection-note">
-        Outlook isn't set up on this copy yet. Add <code>VITE_MS_CLIENT_ID</code> to <code>.env.local</code> (see the README).
+        Outlook isn't set up yet. Add <code>VITE_MS_CLIENT_ID</code> to <code>.env.local</code>.
       </p>
     )
   if (!outlook.account)
@@ -103,7 +103,6 @@ export function OutlookTile({ now }: { now: Date }) {
         </>
       ) : (
         <div className="mail-empty">
-          <p className="t-body">See your newest email here, next to everything else due today.</p>
           <EmptyState outlook={outlook} />
         </div>
       )}

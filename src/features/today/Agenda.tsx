@@ -7,6 +7,8 @@ import { addDays, daysBetween, formatDuration, formatShortDate, minutesOfDay, ti
 import { useStore } from '../../state/StoreProvider'
 import { useUndoableRemove } from '../../state/useUndoableRemove'
 import { ROW_MOTION } from '../../lib/motion'
+import { RowActions } from '../../components/ui/RowActions'
+import { useEdit } from '../edit/EditContext'
 import type { ISODate } from '../../domain/types'
 import type { OpenAdd } from '../add/addKinds'
 
@@ -51,8 +53,10 @@ function ImportedAction({ item }: { item: AgendaItem }) {
 
 function AgendaRow({ item, state, nowMin }: { item: AgendaItem; state: ItemState; nowMin: number }) {
   const removeItem = useUndoableRemove()
+  const edit = useEdit()
+  const isClass = item.source === 'class'
   const live = liveLabel(item, state, nowMin)
-  const remove = () => (item.source === 'class' ? removeItem.session(item.id) : removeItem.event(item.id))
+  const remove = () => (isClass ? removeItem.session(item.id) : removeItem.event(item.id))
 
   return (
     <motion.li className="agenda-item" data-state={state} {...ROW_MOTION}>
@@ -75,20 +79,18 @@ function AgendaRow({ item, state, nowMin }: { item: AgendaItem; state: ItemState
           )}
         </div>
       </div>
-      <span className="row-actions">
-        {item.imported ? (
+      {item.imported ? (
+        <span className="row-actions">
           <ImportedAction item={item} />
-        ) : (
-          <button
-            type="button"
-            className="icon-btn subtle pressable"
-            aria-label={`Remove ${item.title}${item.source === 'class' ? ' from the weekly timetable' : ''}`}
-            onClick={remove}
-          >
-            <Icon name="trash" size={15} />
-          </button>
-        )}
-      </span>
+        </span>
+      ) : (
+        <RowActions
+          editLabel={isClass ? `Edit ${item.title} on the weekly timetable` : `Edit "${item.title}"`}
+          deleteLabel={`Remove ${item.title}${isClass ? ' from the weekly timetable' : ''}`}
+          onEdit={() => edit({ kind: isClass ? 'class' : 'event', id: item.id })}
+          onDelete={remove}
+        />
+      )}
     </motion.li>
   )
 }
@@ -125,6 +127,7 @@ export function Agenda({ now, date, onDateChange: setDate, onAdd }: AgendaProps)
   return (
     <Card
       area="sched"
+      tone="accent"
       icon="clock"
       title="Schedule"
       caption={`${agenda.length} item${agenda.length === 1 ? '' : 's'} · ${formatShortDate(date)}`}

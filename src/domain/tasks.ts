@@ -23,6 +23,27 @@ export function sortTasks(tasks: readonly Task[]): Task[] {
   })
 }
 
+const WEEK_DAYS = 7
+
+export interface TaskGroup {
+  readonly label: 'Today' | 'Next 7 days' | 'Later' | 'Done'
+  readonly tasks: readonly Task[]
+}
+
+/** Tasks split by how soon they matter; overdue work counts as today's. Empty groups are left out. */
+export function groupTasks(tasks: readonly Task[], now: Date): TaskGroup[] {
+  const today = toISODate(now)
+  const labelOf = (t: Task): TaskGroup['label'] => {
+    if (t.done) return 'Done'
+    const days = daysBetween(today, toISODate(parseDateTime(t.due)))
+    return days <= 0 ? 'Today' : days <= WEEK_DAYS ? 'Next 7 days' : 'Later'
+  }
+  const sorted = sortTasks(tasks)
+  return (['Today', 'Next 7 days', 'Later', 'Done'] as const)
+    .map((label) => ({ label, tasks: sorted.filter((t) => labelOf(t) === label) }))
+    .filter((g) => g.tasks.length > 0)
+}
+
 export function dueWithin(tasks: readonly Task[], now: Date, hours: number): Task[] {
   const limit = now.getTime() + hours * MS_PER_HOUR
   return sortTasks(tasks).filter((t) => {

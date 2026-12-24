@@ -47,7 +47,7 @@
 .toast-action {
   padding-inline: var(--space-3);
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
 }

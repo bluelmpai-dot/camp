@@ -1,13 +1,13 @@
 import { useState, type FormEvent } from 'react'
 import { SelectField, TextField } from '../../components/ui/Field'
-import { currencySymbol } from '../../domain/budget'
+import { currencySymbol, MAX_WEEKLY_BUDGET } from '../../domain/budget'
 import { FOCUS_OPTIONS, focusOf, isFocus } from '../../domain/focus'
 import type { Settings } from '../../domain/types'
 import { useStore } from '../../state/StoreProvider'
 import { SettingsSection } from './SettingsSection'
 
 const CURRENCIES = ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'NZD', 'INR', 'JPY', 'SGD', 'MYR', 'ZAR'] as const
-const LIMITS = { budget: 100_000, sleep: 14, water: 20, name: 40 } as const
+const LIMITS = { budget: MAX_WEEKLY_BUDGET, sleep: 14, water: 20, name: 40 } as const
 
 type Draft = Record<'name' | 'focus' | 'currency' | 'weeklyBudget' | 'sleepGoalHours' | 'waterGoalGlasses', string>
 type DraftErrors = Partial<Record<keyof Draft, string>>
@@ -83,10 +83,7 @@ export function PreferencesSection() {
   }
 
   return (
-    <SettingsSection
-      id="preferences"
-      description="What CAMP calls you, what you use it for, the money you plan around, and your daily goals. Grades and classes only show if you study."
-    >
+    <SettingsSection id="preferences" description="You, your budget and your daily goals.">
       <form className="form" noValidate onSubmit={save}>
         <div className="form-grid">
           <TextField label="Your name" autoComplete="given-name" maxLength={LIMITS.name} {...field('name')} />
