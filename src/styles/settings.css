@@ -1,0 +1,329 @@
+/* ---------- Settings page ---------- */
+.settings-layout {
+  display: grid;
+  gap: var(--board-gap);
+}
+
+/* The page's index: a row of tabs that stays under the header and scrolls sideways when it must */
+.settings-nav {
+  position: sticky;
+  z-index: 2;
+  top: calc(var(--header-h, 0px) + var(--space-2));
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-pill);
+  background: var(--chrome);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+}
+
+.settings-nav-list {
+  display: flex;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.settings-nav-back,
+.settings-nav-item {
+  display: flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: start;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.settings-nav-back {
+  gap: var(--space-2);
+  padding-inline: var(--space-2);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.settings-nav-back:hover,
+.settings-nav-item:hover {
+  background: var(--accent-wash);
+  color: var(--ink);
+}
+
+.settings-nav-item[aria-current] {
+  background: var(--nav-on);
+  color: var(--nav-on-ink);
+  font-weight: 600;
+}
+
+.settings-nav-back:focus-visible,
+.settings-nav-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.settings-sheet {
+  display: grid;
+  gap: var(--board-gap);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  scroll-margin-top: calc(var(--header-h, 0px) + 5rem);
+}
+
+.settings-section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.settings-section-title {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.settings-section-head .t-caption {
+  max-width: 34ch;
+  text-wrap: pretty;
+}
+
+.settings-section-body {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* ---------- Appearance: each choice is a small board in its own colours ---------- */
+.mode-picker {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.mode-option {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2) var(--space-3);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.mode-option:hover {
+  background: var(--accent-wash);
+}
+
+.mode-option[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.mode-option:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.mode-screen {
+  display: flex;
+  height: 4.5rem;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+}
+
+/* Fixed colours: each one shows its own mode whichever is on */
+.mode-preview {
+  --p-bg: #dcdcdc;
+  --p-tile: #ffffff;
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1.4fr 1fr;
+  gap: 4px;
+  padding: 6px;
+  background: var(--p-bg);
+}
+
+.mode-preview[data-mode='dark'] {
+  --p-bg: #161616;
+  --p-tile: #3d3d3d;
+}
+
+.mode-preview-lead {
+  grid-column: 1 / -1;
+  background: var(--primary);
+}
+
+.mode-preview-lead,
+.mode-preview-tile {
+  border-radius: 4px;
+}
+
+.mode-preview-tile {
+  background: var(--p-tile);
+}
+
+.settings-actions {
+  align-items: center;
+}
+
+.settings-status {
+  margin: 0 auto 0 0;
+  min-height: 1lh;
+}
+
+.settings-rows,
+.about-list,
+.shortcut-list {
+  display: grid;
+  margin: 0;
+}
+
+.settings-row,
+.shortcut-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  padding-block: var(--space-3);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.settings-row:first-child,
+.shortcut-row:first-child {
+  padding-top: 0;
+}
+
+.settings-row:last-child,
+.shortcut-row:last-child {
+  border-bottom: 0;
+}
+
+.settings-row .row-main {
+  display: grid;
+  gap: 2px;
+  min-width: min(100%, 16rem);
+  flex: 1;
+}
+
+.settings-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.about-list .settings-row {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  align-items: baseline;
+}
+
+.about-list dd,
+.shortcut-row dd {
+  margin: 0;
+}
+
+.shortcut-keys {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 6rem;
+}
+
+.shortcut-row {
+  justify-content: flex-start;
+}
+
+.file-button {
+  cursor: pointer;
+}
+
+.file-button:has(+ input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.settings-connections {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* Wide sheet: tiles in pairs, each pair as wide as what it holds */
+@container board (min-width: 900px) {
+  .settings-sheet {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .settings-sheet > * {
+    grid-column: span 7;
+  }
+
+  .settings-sheet > [data-section='account'],
+  .settings-sheet > [data-section='appearance'],
+  .settings-sheet > [data-section='data'] {
+    grid-column: span 5;
+  }
+
+  .settings-sheet > [data-section='about'] {
+    grid-column: 1 / -1;
+  }
+
+  .about-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+
+  .about-list .settings-row {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--space-2);
+    padding: 0;
+    border: 0;
+  }
+}
+
+/* A narrow page: bigger tap targets, and Back shrinks to its arrow */
+@container board (max-width: 760px) {
+  .settings-nav-back,
+  .settings-nav-item {
+    min-height: 2.75rem;
+  }
+
+  .settings-nav-back span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

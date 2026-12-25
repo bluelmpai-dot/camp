@@ -65,7 +65,7 @@ export function App({ teamsClient, googleClient, outlookClient, accountClients }
 
 function Shell() {
   const { state } = useStore()
-  const { theme, toggle, setStyle } = useTheme()
+  const { theme, toggle } = useTheme()
   const now = useNow()
   const pages = usePages()
   const [addKind, setAddKind] = useState<AddKind | null>(null)
@@ -109,11 +109,10 @@ function Shell() {
       if (target.kind === 'section') pages.jump(target.id)
       else if (target.kind === 'settings') pages.openSettings(target.section)
       else if (target.kind === 'add') addLast()
-      else if (target.kind === 'style') setStyle(target.style)
       else if (target.kind === 'tour') startTour()
       else toggle()
     },
-    [pages, addLast, toggle, setStyle, startTour],
+    [pages, addLast, toggle, startTour],
   )
 
   return (

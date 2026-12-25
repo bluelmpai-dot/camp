@@ -118,12 +118,12 @@
 }
 
 .btn-primary {
-  background: var(--accent);
-  color: var(--ink-on-fill);
+  background: var(--primary);
+  color: var(--primary-ink);
 }
 
 .btn-primary:hover {
-  background: var(--accent-hover);
+  background: color-mix(in srgb, var(--primary) 86%, var(--ink));
 }
 
 .btn-secondary {
@@ -198,6 +198,7 @@
 .card {
   position: relative;
   background: var(--surface);
+  border: 1px solid var(--hairline-strong);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
   padding: var(--space-5) var(--space-5) var(--space-6);
@@ -302,28 +303,30 @@
 
 /*
  * A page's lead tile, filled with the page's shape colour. The colour is the same in
- * light and dark, so every token inside is re-scoped to dark ink on it.
+ * light and dark, so every token inside is re-scoped to soft white on it.
  */
 .tile-accent {
-  --ink: var(--shape-ink);
-  --ink-2: color-mix(in srgb, var(--shape-ink) 80%, transparent);
-  --ink-3: color-mix(in srgb, var(--shape-ink) 72%, transparent);
-  --ink-on-fill: #fff;
-  --accent: var(--shape-ink);
-  --accent-hover: color-mix(in srgb, var(--shape-ink) 84%, #fff);
-  --accent-wash: rgba(255, 255, 255, 0.55);
+  --ink: var(--fill-ink);
+  --ink-2: var(--fill-ink);
+  --ink-3: var(--ink-2);
+  --ink-on-fill: var(--fill-accent-ink);
+  --accent: var(--fill-accent);
+  --primary: var(--accent);
+  --primary-ink: var(--ink-on-fill);
+  --accent-hover: #fff;
+  --accent-wash: rgba(0, 0, 0, 0.2);
   --surface: var(--lead);
-  --surface-inset: rgba(255, 255, 255, 0.45);
-  --surface-raised: #fff;
-  --hairline: color-mix(in srgb, var(--shape-ink) 14%, transparent);
-  --hairline-strong: color-mix(in srgb, var(--shape-ink) 24%, transparent);
+  --surface-inset: rgba(0, 0, 0, 0.18);
+  --surface-raised: color-mix(in srgb, var(--lead) 65%, #000);
+  --hairline: color-mix(in srgb, var(--fill-ink) 22%, transparent);
+  --hairline-strong: color-mix(in srgb, var(--fill-ink) 36%, transparent);
   --rule: var(--hairline);
-  --status-good: var(--shape-ink);
-  --status-warning: var(--shape-ink);
-  --status-critical: var(--shape-ink);
-  --lead: var(--shape-1);
+  --status-good: var(--fill-ink);
+  --status-warning: var(--fill-ink);
+  --status-critical: var(--fill-ink);
   color: var(--ink);
   background: var(--lead);
+  border-color: color-mix(in srgb, var(--fill-ink) 12%, transparent);
 }
 
 .tile-accent .tile-label svg {

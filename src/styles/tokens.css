@@ -1,5 +1,5 @@
 /*
- * Design tokens. White rounded tiles on a pale plain ground, black pill buttons,
+ * Design tokens. White rounded tiles on a pale plain ground, lime pill buttons,
  * and five flat colours used as simple shapes. Light is the default; dark is a
  * *selected* palette (its own steps), not an inversion.
  */
@@ -24,21 +24,31 @@
   --ink-3: #686868;
   --ink-on-fill: #ffffff;
 
-  /* Accent: ink itself. Filled controls are black pills. */
+  /* Primary: lime with near-black text, the same in both modes */
+  --primary: #dff763;
+  --primary-ink: #161a00;
+
+  /* Accent for marks, rings and the current page. Ink here, because lime vanishes on white. */
   --accent: #151515;
   --accent-hover: #363636;
   --accent-wash: rgba(0, 0, 0, 0.06);
+  --nav-on: var(--accent);
+  --nav-on-ink: var(--ink-on-fill);
 
-  /* The mountain in the logo: teal on light, lime green on dark, so it stands out on both */
+  /* The mountain in the logo: teal on light, lime on dark, so it stands out on both */
   --logo: #127884;
 
-  /* Flat shape colours. Text on 1–4 is always --shape-ink; 5 is too dark for it, so it carries none. */
-  --shape-1: #39e75a;
+  /* Flat shape colours, for artwork and charts. No text sits on them. */
+  --shape-1: #dff763;
   --shape-2: #2fbd87;
   --shape-3: #85e789;
   --shape-4: #dcf4d2;
   --shape-5: #127884;
-  --shape-ink: #151515;
+  /* A page's lead tile: charcoal with soft white text and lime marks, in both modes */
+  --lead: #323232;
+  --fill-ink: #f3f6f1;
+  --fill-accent: var(--primary);
+  --fill-accent-ink: var(--primary-ink);
   /* The stitched cloth behind the welcome card */
   --cloth: #b9d5fb;
 
@@ -86,8 +96,8 @@
   --space-section: clamp(2.5rem, 2rem + 2vw, 4rem);
 
   /* Type */
-  /* One face everywhere: Hanken Grotesk (self-hosted, variable) */
-  --font-ui: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  /* One face everywhere: Outfit (self-hosted, variable) */
+  --font-ui: 'Outfit Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-display: var(--font-ui);
 
   /* Motion */
@@ -106,19 +116,21 @@
   --surface-raised: #353535;
   --chrome: rgba(34, 34, 34, 0.82);
   --scrim: rgba(0, 0, 0, 0.55);
-  --hairline: rgba(255, 255, 255, 0.08);
-  --hairline-strong: rgba(255, 255, 255, 0.15);
-  --rule: rgba(255, 255, 255, 0.12);
+  --hairline: #404040;
+  --hairline-strong: #494949;
+  --rule: #494949;
 
   --ink: #f4f4f4;
   --ink-2: #b8b8b8;
-  --ink-3: #a0a0a0;
-  --ink-on-fill: #151515;
+  --ink-3: #ababab;
+  --ink-on-fill: var(--primary-ink);
 
-  --logo: #39e75a;
-  --accent: #ffffff;
-  --accent-hover: #dcdcdc;
+  --logo: var(--primary);
+  --accent: var(--primary);
+  --accent-hover: #ebfb9a;
   --accent-wash: rgba(255, 255, 255, 0.08);
+  --nav-on: #474747;
+  --nav-on-ink: #ffffff;
 
   --grid: #474747;
   --axis: #707070;

@@ -6,10 +6,12 @@ const OPTIONS = ['On', 'Off'] as const
 export function SoundToggle() {
   const { soundOn, setSoundOn } = useSound()
   return (
-    <div className="appearance-mode">
-      <p className="field-label">Click sound</p>
+    <div className="settings-row">
+      <div className="row-main">
+        <p className="t-body">Click sound</p>
+        <p className="t-caption">A soft, creamy key press.</p>
+      </div>
       <Segmented options={OPTIONS} value={soundOn ? 'On' : 'Off'} onChange={(v) => setSoundOn(v === 'On')} label="Click sound" />
-      <p className="t-caption">A soft, creamy key press on every click.</p>
     </div>
   )
 }

@@ -4,14 +4,11 @@ import {
   applyTheme,
   DARK_QUERY,
   readThemePreference,
-  readThemeStyle,
   resolveTheme,
   systemPrefersDark,
   writeThemePreference,
-  writeThemeStyle,
   type Theme,
   type ThemePreference,
-  type ThemeStyle,
 } from './theme'
 
 interface ThemeApi {
@@ -19,9 +16,6 @@ interface ThemeApi {
   /** What's actually showing right now. */
   readonly theme: Theme
   setPreference(preference: ThemePreference): void
-  /** CAMP, Blue or Pink: the palette, independent of light and dark. */
-  readonly style: ThemeStyle
-  setStyle(style: ThemeStyle): void
   /** Flip to the opposite of what's showing (an explicit choice, not System). */
   toggle(): void
 }
@@ -33,7 +27,6 @@ const withTransition = (update: () => void) => runViewTransition(update, 'theme'
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [preference, setPreferenceState] = useState<ThemePreference>(() => readThemePreference(window.localStorage))
-  const [style, setStyleState] = useState<ThemeStyle>(() => readThemeStyle(window.localStorage))
   const [prefersDark, setPrefersDark] = useState(() => systemPrefersDark())
   const theme = resolveTheme(preference, prefersDark)
 
@@ -48,25 +41,17 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   // Layout effect: the new colours must be on <html> before the cross-fade takes its snapshot
   useLayoutEffect(() => {
-    applyTheme(document, theme, style)
-  }, [theme, style])
+    applyTheme(document, theme)
+  }, [theme])
 
   const setPreference = useCallback((next: ThemePreference) => {
     writeThemePreference(window.localStorage, next)
     withTransition(() => setPreferenceState(next))
   }, [])
 
-  const setStyle = useCallback((next: ThemeStyle) => {
-    writeThemeStyle(window.localStorage, next)
-    withTransition(() => setStyleState(next))
-  }, [])
-
   const toggle = useCallback(() => setPreference(theme === 'dark' ? 'light' : 'dark'), [setPreference, theme])
 
-  const api = useMemo(
-    () => ({ preference, theme, setPreference, style, setStyle, toggle }),
-    [preference, theme, setPreference, style, setStyle, toggle],
-  )
+  const api = useMemo(() => ({ preference, theme, setPreference, toggle }), [preference, theme, setPreference, toggle])
   return <ThemeContext.Provider value={api}>{children}</ThemeContext.Provider>
 }
 

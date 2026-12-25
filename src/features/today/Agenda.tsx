@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { seriesColor } from '../../components/charts/seriesColor'
+import { CardArt } from '../../components/CardArt'
 import { Card } from '../../components/ui/Card'
 import { Icon } from '../../components/ui/Icon'
 import { agendaForDate, currentAndNext, type AgendaItem } from '../../domain/schedule'
@@ -149,6 +150,7 @@ export function Agenda({ now, date, onDateChange: setDate, onAdd }: AgendaProps)
           </AnimatePresence>
         </ol>
       )}
+      <CardArt card="sched" />
     </Card>
   )
 }

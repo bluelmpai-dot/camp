@@ -1,13 +1,13 @@
 import type { GroupId } from '../features/nav/sections'
 
-type Shape = 'square' | 'circle' | 'rise' | 'fall' | 'hill' | 'gem' | 'leaf'
+export type Shape = 'square' | 'circle' | 'rise' | 'fall' | 'hill' | 'gem' | 'leaf'
 
 const CELL = 40
 const COLUMNS = 10
 const ROWS = 3
 
 /** One flat block: [column, row, shape, colour 1–5]. */
-type Block = readonly [number, number, Shape, number]
+export type Block = readonly [number, number, Shape, number]
 
 const MOUNTAINS: readonly Block[] = [
   [1, 0, 'circle', 1],
@@ -139,11 +139,18 @@ const PATHS: Record<Shape, string> = {
   leaf: 'M0 40V20A20 20 0 0 1 20 0h20v20a20 20 0 0 1-20 20z',
 }
 
-/** Decoration beside a page's title: its own scene built from simple shapes. */
-export function ShapeRange({ page }: { readonly page: ScenePage }) {
+interface SceneProps {
+  readonly className: string
+  readonly columns: number
+  readonly rows: number
+  readonly blocks: readonly Block[]
+}
+
+/** Simple shapes on a grid. Always decoration, so hidden from screen readers. */
+export function ShapeScene({ className, columns, rows, blocks }: SceneProps) {
   return (
-    <svg className="shape-range" viewBox={`0 0 ${COLUMNS * CELL} ${ROWS * CELL}`} aria-hidden="true" focusable="false">
-      {SCENES[page].map(([column, row, shape, color]) => (
+    <svg className={className} viewBox={`0 0 ${columns * CELL} ${rows * CELL}`} aria-hidden="true" focusable="false">
+      {blocks.map(([column, row, shape, color]) => (
         <path
           key={`${column}-${row}`}
           d={PATHS[shape]}
@@ -153,4 +160,9 @@ export function ShapeRange({ page }: { readonly page: ScenePage }) {
       ))}
     </svg>
   )
+}
+
+/** Decoration beside a page's title: its own scene built from simple shapes. */
+export function ShapeRange({ page }: { readonly page: ScenePage }) {
+  return <ShapeScene className="shape-range" columns={COLUMNS} rows={ROWS} blocks={SCENES[page]} />
 }

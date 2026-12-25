@@ -1,14 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  applyTheme,
-  readThemePreference,
-  readThemeStyle,
-  resolveTheme,
-  STYLE_KEY,
-  THEME_KEY,
-  writeThemePreference,
-  writeThemeStyle,
-} from './theme'
+import { applyTheme, readThemePreference, resolveTheme, THEME_KEY, writeThemePreference } from './theme'
 
 const memoryStorage = (initial: Record<string, string> = {}) => {
   const data = new Map(Object.entries(initial))
@@ -48,25 +39,5 @@ describe('theme preference', () => {
     applyTheme(document, 'light')
     expect(document.documentElement.dataset.theme).toBe('light')
     expect(document.querySelectorAll('meta[name="theme-color"]')).toHaveLength(1)
-  })
-
-  it('remembers a style, defaults to CAMP, and ignores anything unexpected', () => {
-    const storage = memoryStorage()
-    expect(readThemeStyle(storage)).toBe('camp')
-    writeThemeStyle(storage, 'pink')
-    expect(readThemeStyle(storage)).toBe('pink')
-    writeThemeStyle(storage, 'camp')
-    expect(storage.getItem(STYLE_KEY)).toBeNull()
-    expect(readThemeStyle(memoryStorage({ [STYLE_KEY]: 'vaporwave' }))).toBe('camp')
-  })
-
-  it('carries the style on the document, with its own browser chrome colour, and drops it for CAMP', () => {
-    applyTheme(document, 'light', 'blue')
-    expect(document.documentElement.dataset.style).toBe('blue')
-    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe('#d9dfe7')
-    applyTheme(document, 'dark', 'pink')
-    expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe('#170d12')
-    applyTheme(document, 'dark', 'camp')
-    expect(document.documentElement.dataset.style).toBeUndefined()
   })
 })

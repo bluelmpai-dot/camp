@@ -827,25 +827,6 @@ describe('appearance', () => {
     expect(document.documentElement.dataset.theme).toBe('light')
     expect(window.localStorage.getItem('student-dashboard:theme')).toBeNull()
   })
-
-  it('switches between the CAMP, Blue and Pink styles and remembers the pick', async () => {
-    const user = userEvent.setup()
-    renderApp()
-    const page = await openSettings(user)
-    const styles = within(page).getByRole('radiogroup', { name: 'Style' })
-    expect(within(styles).getByRole('radio', { name: /CAMP/ })).toBeChecked()
-
-    await user.click(within(styles).getByRole('radio', { name: /Blue/ }))
-    expect(document.documentElement.dataset.style).toBe('blue')
-    expect(window.localStorage.getItem('student-dashboard:style')).toBe('blue')
-
-    await user.click(within(styles).getByRole('radio', { name: /Pink/ }))
-    expect(document.documentElement.dataset.style).toBe('pink')
-
-    await user.click(within(styles).getByRole('radio', { name: /CAMP/ }))
-    expect(document.documentElement.dataset.style).toBeUndefined()
-    expect(window.localStorage.getItem('student-dashboard:style')).toBeNull()
-  })
 })
 
 describe('currency', () => {

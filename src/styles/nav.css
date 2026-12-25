@@ -24,6 +24,7 @@
   margin: var(--space-3) 0 var(--space-3) var(--space-3);
   display: flex;
   flex-direction: column;
+  border: 1px solid var(--hairline-strong);
   border-radius: var(--radius-xl);
   background: var(--surface);
 }
@@ -72,12 +73,12 @@
 
   /* Its own colour, so it never reads as the current page's pill */
   .sidebar .header-actions .btn-compact {
-    background: var(--shape-1);
-    color: var(--shape-ink);
+    background: var(--primary);
+    color: var(--primary-ink);
   }
 
   .sidebar .header-actions .btn-compact:hover {
-    background: color-mix(in srgb, var(--shape-1) 85%, var(--ink));
+    background: color-mix(in srgb, var(--primary) 86%, var(--ink));
   }
 }
 
@@ -124,7 +125,7 @@
 }
 
 .side-nav-item[aria-current] {
-  color: var(--ink-on-fill);
+  color: var(--nav-on-ink);
   font-weight: 600;
 }
 
@@ -140,7 +141,7 @@
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: var(--accent);
+  background: var(--nav-on);
 }
 
 /* ---------- Icon rail ---------- */
@@ -313,11 +314,11 @@
     inset: 0;
     z-index: -1;
     border-radius: var(--radius-pill);
-    background: var(--accent);
+    background: var(--nav-on);
   }
 
   .tab-bar-item[aria-current] .tab-bar-icon {
-    color: var(--ink-on-fill);
+    color: var(--nav-on-ink);
   }
 }
 

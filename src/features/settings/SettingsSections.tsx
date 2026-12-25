@@ -1,37 +1,18 @@
 import { Fragment } from 'react'
 import { keyLabel, SHORTCUTS } from '../../app/shortcuts'
-import { Segmented } from '../../components/ui/Segmented'
 import { useGoogleCalendar, useOutlook, useTeams } from '../../integrations/ConnectionsProvider'
-import { useTheme } from '../../theme/ThemeProvider'
-import type { ThemePreference } from '../../theme/theme'
 import { SoundToggle } from '../sound/SoundToggle'
-import { StylePicker } from './StylePicker'
 import { ConnectionCard } from './ConnectionCard'
+import { ModePicker } from './ModePicker'
 import { SettingsSection } from './SettingsSection'
 
 /** Keep in step with package.json. */
 const APP_VERSION = '0.1.0'
 
-const APPEARANCE_LABELS = ['System', 'Light', 'Dark'] as const
-type AppearanceLabel = (typeof APPEARANCE_LABELS)[number]
-const toPreference = (label: AppearanceLabel) => label.toLowerCase() as ThemePreference
-const toLabel = (preference: ThemePreference) => APPEARANCE_LABELS.find((l) => toPreference(l) === preference) ?? 'System'
-
-/** Applies instantly, no Save needed, so the person sees the change as they pick it. */
 export function AppearanceSection() {
-  const { preference, setPreference } = useTheme()
   return (
     <SettingsSection id="appearance" description="System follows your device.">
-      <StylePicker />
-      <div className="appearance-mode">
-        <p className="field-label">Mode</p>
-        <Segmented
-          options={APPEARANCE_LABELS}
-          value={toLabel(preference)}
-          onChange={(l) => setPreference(toPreference(l))}
-          label="Appearance"
-        />
-      </div>
+      <ModePicker />
       <SoundToggle />
     </SettingsSection>
   )

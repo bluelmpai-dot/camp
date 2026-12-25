@@ -2,8 +2,6 @@ import { SETTINGS_SECTIONS, type SettingsSectionId } from '../../app/route'
 import type { IconName } from '../../components/ui/Icon'
 import { formatShortDate, toISODate } from '../../domain/time'
 import type { AppState } from '../../domain/types'
-import type { ThemeStyle } from '../../theme/theme'
-import { STYLE_OPTIONS } from '../settings/StylePicker'
 import { focusOf, studies } from '../../domain/focus'
 import { navModel, type NavModel, type SectionId } from '../nav/sections'
 
@@ -12,7 +10,6 @@ export type SearchTarget =
   | { readonly kind: 'settings'; readonly section: SettingsSectionId }
   | { readonly kind: 'add' }
   | { readonly kind: 'theme' }
-  | { readonly kind: 'style'; readonly style: ThemeStyle }
   | { readonly kind: 'tour' }
 
 export interface SearchItem {
@@ -84,14 +81,6 @@ const actionItems = (theme: 'light' | 'dark'): SearchItem[] => [
     keywords: 'onboarding guide help tutorial walkthrough',
     target: { kind: 'tour' },
   },
-  ...STYLE_OPTIONS.map((o): SearchItem => ({
-    id: `style:${o.id}`,
-    label: `${o.name} style`,
-    hint: `Appearance · ${o.detail}`,
-    keywords: 'theme look palette',
-    icon: 'sun',
-    target: { kind: 'style', style: o.id },
-  })),
 ]
 
 function dataItems(state: AppState, now: Date): SearchItem[] {

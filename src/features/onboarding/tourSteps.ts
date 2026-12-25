@@ -47,7 +47,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   {
     id: 'settings',
     title: 'Make it yours',
-    body: 'Sign in, pick a style, connect your calendar and back up your board here. You can replay this guide from Settings → About.',
+    body: 'Sign in, pick light or dark, connect your calendar and back up your board here. You can replay this guide from Settings → About.',
     targets: ['.profile-foot', '.header-actions [aria-label="Settings"]'],
   },
 ]

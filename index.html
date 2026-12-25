@@ -6,24 +6,21 @@
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#efefef" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#222222" media="(prefers-color-scheme: dark)" />
-    <!-- Pick light/dark and the style before the first paint so a visit never flashes the wrong palette. Mirrors src/theme/theme.ts. -->
+    <!-- Pick light/dark before the first paint so a visit never flashes the wrong palette. Mirrors src/theme/theme.ts. -->
     <script>
       ;(function () {
         var pref = null
-        var style = null
         try {
           pref = localStorage.getItem('student-dashboard:theme')
-          style = localStorage.getItem('student-dashboard:style')
         } catch (e) {}
         var dark = pref === 'dark' || (pref !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)
         document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-        if (style === 'blue' || style === 'pink') document.documentElement.dataset.style = style
       })()
     </script>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=camp3" />
-    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png?v=camp3" />
-    <link rel="shortcut icon" href="/favicon.ico?v=camp3" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=camp3" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=camp4" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png?v=camp4" />
+    <link rel="shortcut icon" href="/favicon.ico?v=camp4" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=camp4" />
     <meta name="application-name" content="CAMP" />
     <meta name="apple-mobile-web-app-title" content="CAMP" />
     <meta
