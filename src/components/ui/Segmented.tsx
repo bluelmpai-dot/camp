@@ -1,5 +1,6 @@
 import { motion } from 'motion/react'
 import { useId } from 'react'
+import { SETTLE } from '../../lib/motion'
 
 interface Props<T extends string> {
   readonly options: readonly T[]
@@ -7,8 +8,6 @@ interface Props<T extends string> {
   readonly onChange: (value: T) => void
   readonly label: string
 }
-
-const GLIDE = { type: 'spring', bounce: 0, duration: 0.32 } as const
 
 /** A row of choices; one raised highlight glides to whichever is picked. */
 export function Segmented<T extends string>({ options, value, onChange, label }: Props<T>) {
@@ -19,7 +18,7 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
         const chosen = option === value
         return (
           <button key={option} type="button" className="pressable" aria-pressed={chosen} onClick={() => onChange(option)}>
-            {chosen && <motion.span className="segmented-thumb" layoutId={`segmented-${group}`} transition={GLIDE} aria-hidden="true" />}
+            {chosen && <motion.span className="segmented-thumb" layoutId={`segmented-${group}`} transition={SETTLE} aria-hidden="true" />}
             <span className="segmented-label">{option}</span>
           </button>
         )

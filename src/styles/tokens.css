@@ -49,8 +49,6 @@
   --fill-ink: #f3f6f1;
   --fill-accent: var(--primary);
   --fill-accent-ink: var(--primary-ink);
-  /* The stitched cloth behind the welcome card */
-  --cloth: #b9d5fb;
 
   /* Chart chrome */
   --grid: #e4e4e4;
@@ -104,6 +102,7 @@
   --duration-press: 100ms;
   --duration-fast: 160ms;
   --duration-normal: 280ms;
+  --duration-slow: 480ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -149,7 +148,6 @@
   --status-serious: #eb9f6a;
   --status-critical: #f39a7c;
   --success-text: #9cc49b;
-  --cloth: #1c2a40;
 
   --shadow-sheet: 0 -10px 40px rgba(0, 0, 0, 0.6);
 }

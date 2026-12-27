@@ -1,5 +1,6 @@
-import { motion, useReducedMotion } from 'motion/react'
+import { motion } from 'motion/react'
 import { Icon } from '../../components/ui/Icon'
+import { Pill } from './Pill'
 import { ProfileFoot } from './ProfileFoot'
 import type { GroupId } from './sections'
 import { useNavModel } from './useNavModel'
@@ -13,15 +14,6 @@ interface Props {
 interface SideNavProps extends Props {
   readonly settingsOpen: boolean
   readonly onProfile: () => void
-}
-
-/** Critically damped: the pill glides to the new page and settles without bounce. */
-const PILL_SPRING = { type: 'spring', bounce: 0, duration: 0.4 } as const
-const INSTANT = { duration: 0 } as const
-
-function Pill({ id, className }: { readonly id: string; readonly className: string }) {
-  const reduce = useReducedMotion()
-  return <motion.span layoutId={id} className={className} aria-hidden="true" transition={reduce ? INSTANT : PILL_SPRING} />
 }
 
 /**

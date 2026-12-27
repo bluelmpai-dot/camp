@@ -1,6 +1,7 @@
 import { useState, type ComponentType } from 'react'
 import { useToast } from '../../components/feedback/ToastProvider'
 import { Segmented } from '../../components/ui/Segmented'
+import { Swap } from '../../components/ui/Swap'
 import { Sheet } from '../../components/ui/Sheet'
 import { focusOf, studies } from '../../domain/focus'
 import { useStore } from '../../state/StoreProvider'
@@ -38,7 +39,9 @@ function AddSheetBody({ initialKind, today, onClose }: Omit<Props, 'open'>) {
   return (
     <div className="add-sheet">
       <Segmented options={kinds} value={kind} onChange={setKind} label="What to add" />
-      <Form key={kind} today={today} onDone={onClose} onSaved={saved} />
+      <Swap id={kind}>
+        <Form today={today} onDone={onClose} onSaved={saved} />
+      </Swap>
     </div>
   )
 }

@@ -24,13 +24,23 @@
   animation-timing-function: var(--ease-out);
 }
 
-/* A new page: the old one fades quickly, the new one rises a few pixels into place */
+/* A new page: the old one fades off the top while the new page's cards rise in beneath it */
 html[data-transition='page']::view-transition-old(root) {
-  animation: page-out 140ms ease-in both;
+  z-index: 1;
+  mix-blend-mode: normal;
+  animation: page-out 220ms var(--ease-out) both;
 }
 
-html[data-transition='page']::view-transition-new(root) {
-  animation: page-in 360ms var(--ease-out) both;
+/* Shown live: the cards and the navigation pill carry the movement themselves */
+html[data-transition='page']::view-transition-new(*) {
+  mix-blend-mode: normal;
+  animation: none;
+}
+
+html[data-transition='page']::view-transition-old(app-header),
+html[data-transition='page']::view-transition-old(side-nav),
+html[data-transition='page']::view-transition-old(tab-bar) {
+  display: none;
 }
 
 @keyframes page-out {
@@ -39,11 +49,43 @@ html[data-transition='page']::view-transition-new(root) {
   }
 }
 
-@keyframes page-in {
+/* The page's title, then its cards, one just after another */
+.page-intro,
+.tile,
+.settings-section {
+  animation: rise-in var(--duration-slow) var(--ease-out) backwards;
+  animation-delay: calc(var(--tile-order, 0) * 45ms);
+}
+
+@keyframes rise-in {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(12px);
   }
+}
+
+/* A message under a field eases in instead of popping */
+.field-error {
+  animation: message-in var(--duration-normal) var(--ease-out) backwards;
+}
+
+@keyframes message-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* The wrapper around content that is replaced in place (components/ui/Swap.tsx) */
+.swap {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.add-sheet {
+  position: relative;
 }
 
 /* ---------- Ticking a box: the mark pops in, the fill eases ---------- */
@@ -75,10 +117,42 @@ html[data-transition='page']::view-transition-new(root) {
 }
 
 /* ---------- Bars draw in from the left when they first appear ---------- */
-.meter-fill,
 .category-strip {
   transform-origin: left center;
-  animation: bar-grow 700ms var(--ease-out) 120ms both;
+  animation: bar-grow 700ms var(--ease-out) 120ms backwards;
+}
+
+.meter-fill {
+  animation: meter-fill-in 700ms var(--ease-out) 120ms backwards;
+}
+
+@keyframes meter-fill-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+/* ---------- Columns stand up from the baseline ---------- */
+.week-bars-fill {
+  animation: column-in 700ms var(--ease-out) 120ms backwards;
+}
+
+@keyframes column-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+.chart .bar {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: bar-stand 700ms var(--ease-out) 120ms backwards;
+}
+
+@keyframes bar-stand {
+  from {
+    transform: scaleY(0);
+  }
 }
 
 @keyframes bar-grow {
@@ -93,7 +167,13 @@ html[data-transition='page']::view-transition-new(root) {
     animation: none;
   }
 
+  .page-intro,
+  .tile,
+  .settings-section,
+  .field-error,
   .meter-fill,
+  .week-bars-fill,
+  .chart .bar,
   .category-strip {
     animation: none;
   }

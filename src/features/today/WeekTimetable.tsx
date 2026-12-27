@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import { seriesColor } from '../../components/charts/seriesColor'
 import { Card } from '../../components/ui/Card'
 import { Icon } from '../../components/ui/Icon'
+import { Swap } from '../../components/ui/Swap'
 import { RowActions } from '../../components/ui/RowActions'
 import { weekTimetable, type TimetableBlock, type TimetableDay } from '../../domain/timetable'
 import {
@@ -190,36 +191,38 @@ export function WeekTimetable({ now, date, onDateChange, onPickDay, onAdd }: Pro
 
   return (
     <Card area="week" icon="clock" title={timetableTitle(focus)} caption={caption} action={actions} className="timetable">
-      <div className="tt" style={{ '--cols': tt.days.length, '--hours': hours.length } as CSSProperties}>
-        <div className="tt-head" aria-hidden="true">
-          <span />
-          {tt.days.map((d) => (
-            <span key={d.date} className="tt-head-day" data-today={d.date === today}>
-              {shortWeekday(d.date)} <b className="tabular">{Number(d.date.slice(-2))}</b>
-            </span>
-          ))}
-        </div>
-        <div className="tt-grid">
-          <ol className="tt-hours" aria-hidden="true">
-            {hours.map((h) => (
-              <li key={h} className="tabular">
-                {String(h).padStart(2, '0')}:00
-              </li>
+      <Swap id={weekStart(date)}>
+        <div className="tt" style={{ '--cols': tt.days.length, '--hours': hours.length } as CSSProperties}>
+          <div className="tt-head" aria-hidden="true">
+            <span />
+            {tt.days.map((d) => (
+              <span key={d.date} className="tt-head-day" data-today={d.date === today}>
+                {shortWeekday(d.date)} <b className="tabular">{Number(d.date.slice(-2))}</b>
+              </span>
             ))}
-          </ol>
-          {tt.days.map((d) => (
-            <DayColumn
-              key={d.date}
-              day={d}
-              today={today}
-              nowMin={minutesOfDay(now)}
-              startHour={tt.startHour}
-              endHour={tt.endHour}
-              onPick={onPickDay}
-            />
-          ))}
+          </div>
+          <div className="tt-grid">
+            <ol className="tt-hours" aria-hidden="true">
+              {hours.map((h) => (
+                <li key={h} className="tabular">
+                  {String(h).padStart(2, '0')}:00
+                </li>
+              ))}
+            </ol>
+            {tt.days.map((d) => (
+              <DayColumn
+                key={d.date}
+                day={d}
+                today={today}
+                nowMin={minutesOfDay(now)}
+                startHour={tt.startHour}
+                endHour={tt.endHour}
+                onPick={onPickDay}
+              />
+            ))}
+          </div>
         </div>
-      </div>
+      </Swap>
       {studies(focus) && <CourseKey />}
     </Card>
   )

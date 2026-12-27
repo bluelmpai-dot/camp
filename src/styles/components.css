@@ -83,7 +83,10 @@
 /* ---------- Press feedback: on pointer-down, instant ---------- */
 .pressable {
   transition:
-    transform var(--duration-press) ease-out,
+    transform var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out),
     background-color var(--duration-fast) var(--ease-out),
     box-shadow var(--duration-fast) var(--ease-out);
   -webkit-tap-highlight-color: transparent;
@@ -223,9 +226,7 @@
   display: flex;
   flex-direction: column;
   container-type: inline-size;
-  /* Opacity only: cells fade into a sheet that never moves */
-  animation: tile-in var(--duration-slow, 480ms) var(--ease-out) both;
-  animation-delay: calc(var(--tile-order, 0) * 35ms);
+  position: relative;
 }
 
 .board > :nth-child(3) {
@@ -251,12 +252,6 @@
 }
 .board > :nth-child(n + 10) {
   --tile-order: 8;
-}
-
-@keyframes tile-in {
-  from {
-    opacity: 0;
-  }
 }
 
 /* Focused from a briefing item or glance tile: keyboard users keep a ring */
@@ -450,6 +445,7 @@
 
 /* ---------- Lists ---------- */
 .list {
+  position: relative;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -650,10 +646,17 @@
   overflow: visible;
 }
 
+.meter-track {
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
 .meter-fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  border-radius: var(--radius-pill);
+  height: 100%;
+  border-radius: inherit;
+  transform: translateX(calc((var(--share) - 1) * 100%));
+  transition: transform var(--duration-slow) var(--ease-out);
   background: var(--meter-color, var(--series-1));
 }
 

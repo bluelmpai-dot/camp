@@ -1,7 +1,9 @@
 import { AnimatePresence, motion } from 'motion/react'
+import type { Ref } from 'react'
 import { seriesColor } from '../../components/charts/seriesColor'
 import { CardArt } from '../../components/CardArt'
 import { Card } from '../../components/ui/Card'
+import { Swap } from '../../components/ui/Swap'
 import { Icon } from '../../components/ui/Icon'
 import { agendaForDate, currentAndNext, type AgendaItem } from '../../domain/schedule'
 import { addDays, daysBetween, formatDuration, formatShortDate, minutesOfDay, timeToMinutes, toISODate } from '../../domain/time'
@@ -52,7 +54,15 @@ function ImportedAction({ item }: { item: AgendaItem }) {
   )
 }
 
-function AgendaRow({ item, state, nowMin }: { item: AgendaItem; state: ItemState; nowMin: number }) {
+interface AgendaRowProps {
+  readonly item: AgendaItem
+  readonly state: ItemState
+  readonly nowMin: number
+  /** Lets a removed row step out of the list's flow while it fades. */
+  readonly ref?: Ref<HTMLLIElement>
+}
+
+function AgendaRow({ item, state, nowMin, ref }: AgendaRowProps) {
   const removeItem = useUndoableRemove()
   const edit = useEdit()
   const isClass = item.source === 'class'
@@ -60,7 +70,7 @@ function AgendaRow({ item, state, nowMin }: { item: AgendaItem; state: ItemState
   const remove = () => (isClass ? removeItem.session(item.id) : removeItem.event(item.id))
 
   return (
-    <motion.li className="agenda-item" data-state={state} {...ROW_MOTION}>
+    <motion.li ref={ref} className="agenda-item" data-state={state} {...ROW_MOTION}>
       <div className="agenda-time tabular">
         <span>{item.start}</span>
         <span className="t-caption">{item.end}</span>
@@ -134,22 +144,24 @@ export function Agenda({ now, date, onDateChange: setDate, onAdd }: AgendaProps)
       caption={`${agenda.length} item${agenda.length === 1 ? '' : 's'} · ${formatShortDate(date)}`}
       action={stepper}
     >
-      {agenda.length === 0 ? (
-        <div className="empty">
-          <p>Nothing scheduled — a free day.</p>
-          <button type="button" className="btn btn-ghost pressable" onClick={() => onAdd('Event')}>
-            <Icon name="plus" size={15} /> Add something
-          </button>
-        </div>
-      ) : (
-        <ol className="list agenda">
-          <AnimatePresence initial={false}>
-            {agenda.map((item) => (
-              <AgendaRow key={item.id} item={item} state={itemState(item, date === today, nowMin, current, next)} nowMin={nowMin} />
-            ))}
-          </AnimatePresence>
-        </ol>
-      )}
+      <Swap id={date}>
+        {agenda.length === 0 ? (
+          <div className="empty">
+            <p>Nothing scheduled — a free day.</p>
+            <button type="button" className="btn btn-ghost pressable" onClick={() => onAdd('Event')}>
+              <Icon name="plus" size={15} /> Add something
+            </button>
+          </div>
+        ) : (
+          <ol className="list agenda">
+            <AnimatePresence initial={false} mode="popLayout">
+              {agenda.map((item) => (
+                <AgendaRow key={item.id} item={item} state={itemState(item, date === today, nowMin, current, next)} nowMin={nowMin} />
+              ))}
+            </AnimatePresence>
+          </ol>
+        )}
+      </Swap>
       <CardArt card="sched" />
     </Card>
   )

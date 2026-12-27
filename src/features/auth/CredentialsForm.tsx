@@ -1,5 +1,7 @@
+import { AnimatePresence, motion } from 'motion/react'
 import { useId, useState, type FormEvent } from 'react'
 import { TextField } from '../../components/ui/Field'
+import { FADE_MOTION, ROW_MOTION, SETTLE } from '../../lib/motion'
 import { NAME_MAX, PASSWORD_MIN, validateEmail, validateName, validatePassword, type AuthField, type AuthResult } from './auth'
 
 export type AuthMode = 'signUp' | 'signIn'
@@ -19,6 +21,9 @@ interface Props {
   readonly onSubmit: (draft: Draft) => Promise<AuthResult>
   readonly onVerify: () => void
 }
+
+/** Slides to its new place when something above it comes or goes. */
+const GLIDE = { layout: 'position', transition: SETTLE } as const
 
 function check(mode: AuthMode, draft: Draft): FieldErrors {
   const errors: FieldErrors = {
@@ -60,11 +65,13 @@ function PasswordField({ value, error, mode, onChange }: { value: string; error?
           {error}
         </span>
       ) : (
-        mode === 'signUp' && (
-          <span className="t-caption" id={hintId}>
-            At least {PASSWORD_MIN} characters.
-          </span>
-        )
+        <AnimatePresence initial={false} mode="popLayout">
+          {mode === 'signUp' && (
+            <motion.span key="hint" className="t-caption" id={hintId} {...FADE_MOTION}>
+              At least {PASSWORD_MIN} characters.
+            </motion.span>
+          )}
+        </AnimatePresence>
       )}
     </div>
   )
@@ -100,26 +107,35 @@ export function CredentialsForm({ mode, draft, onChange, onSubmit, onVerify }: P
   const working = signingUp ? 'Creating your account…' : 'Signing in…'
   return (
     <form className="auth-form" noValidate onSubmit={(e) => void submit(e)}>
-      {signingUp && (
+      <motion.div {...GLIDE}>
         <TextField
-          label="What should we call you?"
-          autoComplete="given-name"
-          maxLength={NAME_MAX}
-          value={draft.name}
-          error={errors.name}
-          onChange={(e) => set({ name: e.target.value })}
+          label="Email"
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          value={draft.email}
+          error={errors.email}
+          onChange={(e) => set({ email: e.target.value })}
         />
-      )}
-      <TextField
-        label="Email"
-        type="email"
-        autoComplete="email"
-        inputMode="email"
-        value={draft.email}
-        error={errors.email}
-        onChange={(e) => set({ email: e.target.value })}
-      />
-      <PasswordField value={draft.password} error={errors.password} mode={mode} onChange={(password) => set({ password })} />
+      </motion.div>
+      <motion.div {...GLIDE}>
+        <PasswordField value={draft.password} error={errors.password} mode={mode} onChange={(password) => set({ password })} />
+      </motion.div>
+      {/* Last, so the fields both modes share never move */}
+      <AnimatePresence initial={false} mode="popLayout">
+        {signingUp && (
+          <motion.div key="name" {...ROW_MOTION}>
+            <TextField
+              label="What should we call you?"
+              autoComplete="given-name"
+              maxLength={NAME_MAX}
+              value={draft.name}
+              error={errors.name}
+              onChange={(e) => set({ name: e.target.value })}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
       {/* Clerk places its bot check here when it needs one */}
       {signingUp && <div id="clerk-captcha" />}
       {formError && (
@@ -127,9 +143,11 @@ export function CredentialsForm({ mode, draft, onChange, onSubmit, onVerify }: P
           {formError}
         </p>
       )}
-      <button type="submit" className="btn btn-primary auth-submit pressable" disabled={busy}>
-        {busy ? working : idle}
-      </button>
+      <motion.div {...GLIDE}>
+        <button type="submit" className="btn btn-primary auth-submit pressable" disabled={busy}>
+          {busy ? working : idle}
+        </button>
+      </motion.div>
     </form>
   )
 }

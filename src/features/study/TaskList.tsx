@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Card } from '../../components/ui/Card'
 import { Icon } from '../../components/ui/Icon'
 import { Segmented } from '../../components/ui/Segmented'
+import { Swap } from '../../components/ui/Swap'
 import { focusOf, TASKS_TITLE } from '../../domain/focus'
 import { groupTasks } from '../../domain/tasks'
 import { useTeams } from '../../integrations/ConnectionsProvider'
@@ -53,26 +54,28 @@ export function TaskList({ now, onAdd }: { now: Date; onAdd: OpenAdd }) {
         </div>
       }
     >
-      {groups.length === 0 ? (
-        <p className="empty">{filter === 'Done' ? 'Nothing completed yet.' : 'All caught up.'}</p>
-      ) : (
-        <div className="task-groups">
-          {groups.map((g) => (
-            <section key={g.label} className="task-group" aria-label={g.label}>
-              <h3 className="task-group-head">
-                {g.label} <span className="tabular">{g.tasks.length}</span>
-              </h3>
-              <ul className="list task-list">
-                <AnimatePresence initial={false}>
-                  {g.tasks.map((t) => (
-                    <TaskRow key={t.id} task={t} course={t.courseId ? courseById.get(t.courseId) : undefined} now={now} removable />
-                  ))}
-                </AnimatePresence>
-              </ul>
-            </section>
-          ))}
-        </div>
-      )}
+      <Swap id={filter}>
+        {groups.length === 0 ? (
+          <p className="empty">{filter === 'Done' ? 'Nothing completed yet.' : 'All caught up.'}</p>
+        ) : (
+          <div className="task-groups">
+            {groups.map((g) => (
+              <section key={g.label} className="task-group" aria-label={g.label}>
+                <h3 className="task-group-head">
+                  {g.label} <span className="tabular">{g.tasks.length}</span>
+                </h3>
+                <ul className="list task-list">
+                  <AnimatePresence initial={false} mode="popLayout">
+                    {g.tasks.map((t) => (
+                      <TaskRow key={t.id} task={t} course={t.courseId ? courseById.get(t.courseId) : undefined} now={now} removable />
+                    ))}
+                  </AnimatePresence>
+                </ul>
+              </section>
+            ))}
+          </div>
+        )}
+      </Swap>
     </Card>
   )
 }

@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, Ref } from 'react'
 import { seriesColor } from '../../components/charts/seriesColor'
 import { Icon } from '../../components/ui/Icon'
 import { StatusBadge } from '../../components/ui/StatusBadge'
@@ -22,9 +22,11 @@ interface Props {
   readonly course: Course | undefined
   readonly now: Date
   readonly removable?: boolean
+  /** Lets a removed row step out of the list's flow while it fades. */
+  readonly ref?: Ref<HTMLLIElement>
 }
 
-export function TaskRow({ task, course, now, removable = false }: Props) {
+export function TaskRow({ task, course, now, removable = false, ref }: Props) {
   const { dispatch } = useStore()
   const remove = useUndoableRemove()
   const edit = useEdit()
@@ -32,7 +34,7 @@ export function TaskRow({ task, course, now, removable = false }: Props) {
   const dueText = relativeDue(parseDateTime(task.due), now)
 
   return (
-    <motion.li className="row task-row" data-done={task.done} {...ROW_MOTION}>
+    <motion.li ref={ref} className="row task-row" data-done={task.done} {...ROW_MOTION}>
       <button
         type="button"
         role="checkbox"

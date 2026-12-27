@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type Ref } from 'react'
 import { SleepChart } from '../../components/charts/SleepChart'
 import { Card } from '../../components/ui/Card'
 import { Icon } from '../../components/ui/Icon'
@@ -16,6 +17,7 @@ import {
   SLEEP_WINDOW_DAYS,
   sleepSeries,
 } from '../../domain/wellbeing'
+import { ROW_MOTION, SETTLE } from '../../lib/motion'
 import { useStore } from '../../state/StoreProvider'
 import { useEdit } from '../edit/EditContext'
 
@@ -79,9 +81,11 @@ interface RowProps {
   readonly days: readonly ISODate[]
   readonly today: ISODate
   readonly onDelete: (habit: Habit) => void
+  /** Lets a removed row step out of the list's flow while it fades. */
+  readonly ref?: Ref<HTMLLIElement>
 }
 
-function DailyTaskRow({ habit, days, today, onDelete }: RowProps) {
+function DailyTaskRow({ habit, days, today, onDelete, ref }: RowProps) {
   const { dispatch } = useStore()
   const [editing, setEditing] = useState(false)
   const editButton = useRef<HTMLButtonElement>(null)
@@ -94,7 +98,7 @@ function DailyTaskRow({ habit, days, today, onDelete }: RowProps) {
   const atRisk = isStreakAtRisk(habit, today)
 
   return (
-    <li className="habit" data-at-risk={atRisk}>
+    <motion.li ref={ref} className="habit" data-at-risk={atRisk} {...ROW_MOTION}>
       <div className="habit-head">
         <span className="streak-count tabular" data-live={streak > 0} aria-label={`${streak}-day streak`}>
           <Icon name="flame" size={16} />
@@ -150,7 +154,7 @@ function DailyTaskRow({ habit, days, today, onDelete }: RowProps) {
           )
         })}
       </div>
-    </li>
+    </motion.li>
   )
 }
 
@@ -205,9 +209,11 @@ export function HabitsTile({ today }: { today: string }) {
     <Card area="habits" icon="flame" title="Daily tasks" caption={caption}>
       {state.habits.length > 0 && (
         <ul className="list habits">
-          {state.habits.map((h) => (
-            <DailyTaskRow key={h.id} habit={h} days={days} today={today} onDelete={deleteHabit} />
-          ))}
+          <AnimatePresence initial={false} mode="popLayout">
+            {state.habits.map((h) => (
+              <DailyTaskRow key={h.id} habit={h} days={days} today={today} onDelete={deleteHabit} />
+            ))}
+          </AnimatePresence>
         </ul>
       )}
       <div role="status" className="habit-undo-slot">
@@ -220,7 +226,7 @@ export function HabitsTile({ today }: { today: string }) {
           </div>
         )}
       </div>
-      <form className="habit-add" onSubmit={addHabit}>
+      <motion.form layout="position" transition={SETTLE} className="habit-add" onSubmit={addHabit}>
         <label className="sr-only" htmlFor="new-habit">
           New daily task
         </label>
@@ -236,7 +242,7 @@ export function HabitsTile({ today }: { today: string }) {
         <button type="submit" className="icon-btn pressable" aria-label="Add daily task" disabled={!name.trim()}>
           <Icon name="plus" size={16} />
         </button>
-      </form>
+      </motion.form>
     </Card>
   )
 }

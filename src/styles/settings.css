@@ -51,6 +51,11 @@
     color var(--duration-fast) var(--ease-out);
 }
 
+.settings-nav-item {
+  position: relative;
+  isolation: isolate;
+}
+
 .settings-nav-back {
   gap: var(--space-2);
   padding-inline: var(--space-2);
@@ -65,7 +70,7 @@
 }
 
 .settings-nav-item[aria-current] {
-  background: var(--nav-on);
+  background: none;
   color: var(--nav-on-ink);
   font-weight: 600;
 }

@@ -1,7 +1,9 @@
+import { motion } from 'motion/react'
 import { SETTINGS_SECTIONS, type SettingsSectionId } from '../../app/route'
 import { ErrorBoundary } from '../../components/ErrorBoundary'
 import { ShapeRange } from '../../components/ShapeRange'
 import { Icon } from '../../components/ui/Icon'
+import { Pill } from '../nav/Pill'
 import { AccountSection } from './AccountSection'
 import { DataSection } from './DataSection'
 import { PreferencesSection } from './PreferencesSection'
@@ -18,7 +20,7 @@ interface Props {
 /** The page's index: a column on wide screens, a row of tabs that scrolls sideways on phones. */
 function SettingsNav({ current, onSection, onBack }: Props) {
   return (
-    <nav className="settings-nav" aria-label="Settings sections">
+    <motion.nav layoutRoot layoutScroll className="settings-nav" aria-label="Settings sections">
       <button type="button" className="settings-nav-back pressable" onClick={onBack}>
         <Icon name="chevronLeft" size={15} />
         <span>Back to dashboard</span>
@@ -32,12 +34,13 @@ function SettingsNav({ current, onSection, onBack }: Props) {
               aria-current={s.id === current ? 'location' : undefined}
               onClick={() => onSection(s.id)}
             >
+              {s.id === current && <Pill id="settings-nav-pill" className="nav-pill" />}
               {s.label}
             </button>
           </li>
         ))}
       </ul>
-    </nav>
+    </motion.nav>
   )
 }
 

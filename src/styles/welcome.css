@@ -1,92 +1,91 @@
-/* ---------- Welcome: one white card on stitched cloth, before the board ---------- */
+/* ---------- Welcome: two tiles before the board, a charcoal lead and the form ---------- */
 .welcome {
   display: grid;
   place-items: center;
   min-height: 100dvh;
-  padding: clamp(1.25rem, 5vh, 3rem) var(--space-4);
-  isolation: isolate;
+  padding: var(--page-gutter);
 }
 
-/* The cloth: a fine woven check */
-.welcome::before,
-.welcome::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -2;
-  pointer-events: none;
-}
-
-.welcome::before {
-  background: repeating-conic-gradient(rgba(255, 255, 255, 0.16) 0 25%, transparent 0 50%) 0 0 / 12px 12px var(--cloth);
-}
-
-/* CAMP's mountains, stitched on both sides of the card */
-.welcome::after {
-  z-index: -1;
-  background:
-    url('../assets/stitched-mountains.svg') calc(50% - 27rem) 100% no-repeat,
-    url('../assets/stitched-mountains.svg') calc(50% + 27rem) 100% no-repeat;
-}
-
-:root[data-theme='dark'] .welcome::after {
-  filter: brightness(0.6);
-}
-
-/* A clear ring around the card, like a mount around a print */
-.welcome-card {
+.welcome-board {
   display: grid;
-  gap: var(--space-6);
-  width: min(27.5rem, 100%);
-  padding: clamp(1.5rem, 6vw, 2.75rem) clamp(1.25rem, 6vw, 3rem);
-  background: var(--surface);
-  border-radius: var(--radius-xl);
-  box-shadow: 0 0 0 8px color-mix(in srgb, var(--surface) 35%, transparent);
+  gap: var(--board-gap);
+  width: min(64rem, 100%);
   animation: welcome-in var(--duration-normal) var(--ease-out) both;
 }
 
 .welcome-intro {
+  /* The tile is charcoal in both modes, so the mountain is lime in both */
+  --logo: var(--primary);
   display: grid;
-  justify-items: center;
-  gap: var(--space-2);
-  text-align: center;
+  align-content: start;
+  gap: var(--space-3);
+  padding: clamp(1.25rem, 4vw, 2.5rem);
 }
 
 .welcome-brand.brand-logo {
-  margin-bottom: var(--space-3);
+  justify-self: start;
+  margin-bottom: var(--space-2);
 }
 
 .welcome-title {
-  font-family: var(--font-display);
-  font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.25rem);
-  line-height: 1.08;
-  letter-spacing: -0.03em;
+  max-width: 11ch;
+  font-size: clamp(2rem, 1.2rem + 3.4vw, 3.75rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
   font-weight: 600;
-  text-wrap: balance;
 }
 
 .welcome-lede {
-  font-size: 0.9375rem;
+  max-width: 28ch;
   color: var(--ink-2);
-  text-wrap: balance;
+  text-wrap: pretty;
+}
+
+/* On a phone the picture stays small, so the form is still on the first screen */
+.welcome-intro .shape-range {
+  justify-self: end;
+  height: 4rem;
+}
+
+@media (min-width: 860px) {
+  .welcome-board {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    min-height: min(43rem, 100dvh - 2 * var(--page-gutter));
+  }
+
+  .welcome-intro {
+    grid-template-rows: auto auto auto 1fr;
+  }
+
+  .welcome-intro .shape-range {
+    align-self: end;
+    justify-self: stretch;
+    width: 100%;
+    height: auto;
+  }
 }
 
 /* ---------- The account form ---------- */
 .auth-card {
   display: grid;
+  position: relative;
+  /* From the top, and never shorter than the longer form: switching modes moves nothing but the button */
+  align-content: start;
   gap: var(--space-4);
+  min-height: 38rem;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
 }
 
-.auth-card .segmented {
-  justify-self: center;
+.auth-card .segmented button {
+  flex: 1;
+  min-height: 2.5rem;
 }
 
 .auth-title {
   font-family: var(--font-display);
-  font-size: 1.125rem;
+  font-size: 1.625rem;
   line-height: 1.2;
-  letter-spacing: -0.015em;
-  text-align: center;
+  letter-spacing: -0.025em;
   font-weight: 600;
 }
 
@@ -97,6 +96,18 @@
 .auth-title:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
+}
+
+.auth-pane {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+}
+
+.auth-form,
+.auth-form .field {
+  position: relative;
 }
 
 .auth-form {
@@ -254,7 +265,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .welcome-card,
+  .welcome-board,
   .welcome-loading .brand-logo {
     animation: none;
   }

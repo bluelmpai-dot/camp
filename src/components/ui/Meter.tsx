@@ -22,7 +22,9 @@ export function Meter({ fraction, mark, color, label, valueText }: Props) {
       aria-valuetext={valueText}
       style={color ? ({ '--meter-color': color } as React.CSSProperties) : undefined}
     >
-      <div className="meter-fill" style={{ width: `${clamp01(fraction) * 100}%` }} />
+      <div className="meter-track">
+        <div className="meter-fill" style={{ '--share': clamp01(fraction) } as React.CSSProperties} />
+      </div>
       {mark !== undefined && <div className="meter-mark" style={{ left: `${clamp01(mark) * 100}%` }} />}
     </div>
   )

@@ -11,7 +11,7 @@ import { budgetSummary, formatMoney, spendByCategory, spendByDay, weekExpenses }
 import { DAYS_PER_WEEK, daysBetween, formatShortDate, weekStart } from '../../domain/time'
 import { useStore } from '../../state/StoreProvider'
 import { useUndoableRemove } from '../../state/useUndoableRemove'
-import { ROW_MOTION } from '../../lib/motion'
+import { ROW_MOTION, SETTLE } from '../../lib/motion'
 import { RowActions } from '../../components/ui/RowActions'
 import { useEdit } from '../edit/EditContext'
 import type { OpenAdd } from '../add/addKinds'
@@ -107,7 +107,7 @@ export function RecentSpendTile() {
         <p className="empty">No expenses logged yet.</p>
       ) : (
         <ul className="list">
-          <AnimatePresence initial={false}>
+          <AnimatePresence initial={false} mode="popLayout">
             {recent.map((e) => (
               <motion.li key={e.id} className="row" {...ROW_MOTION}>
                 <span className="category-dot" style={{ '--swatch': categoryColor(e.category) } as CSSProperties} aria-hidden="true" />
@@ -130,9 +130,11 @@ export function RecentSpendTile() {
         </ul>
       )}
       {newestFirst.length > RECENT_LIMIT && (
-        <button type="button" className="btn btn-ghost pressable list-more" aria-expanded={showAll} onClick={() => setShowAll((v) => !v)}>
-          {showAll ? 'Show recent' : `Show all ${newestFirst.length}`}
-        </button>
+        <motion.div layout="position" transition={SETTLE}>
+          <button type="button" className="btn btn-ghost pressable list-more" aria-expanded={showAll} onClick={() => setShowAll((v) => !v)}>
+            {showAll ? 'Show recent' : `Show all ${newestFirst.length}`}
+          </button>
+        </motion.div>
       )}
     </Card>
   )

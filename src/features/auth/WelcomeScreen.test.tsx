@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { AuthApi, AuthResult } from './auth'
@@ -110,12 +110,21 @@ describe('WelcomeScreen', () => {
     const { auth, onNamed, user } = setup()
     await user.click(within(screen.getByRole('group', { name: 'Account' })).getByRole('button', { name: 'Sign in' }))
     expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeInTheDocument()
-    expect(screen.queryByLabelText('What should we call you?')).not.toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByLabelText('What should we call you?')).not.toBeInTheDocument())
     await user.type(screen.getByLabelText('Email'), 'sam@example.com')
     await user.type(screen.getByLabelText('Password'), 'correct horse')
     await user.click(screen.getByRole('button', { name: 'Sign in to CAMP' }))
     expect(auth.signIn).toHaveBeenCalledWith({ email: 'sam@example.com', password: 'correct horse' })
     expect(onNamed).not.toHaveBeenCalled()
+  })
+
+  it('keeps the shared fields first, so switching to sign in does not move them', async () => {
+    const { user } = setup()
+    const fields = () => screen.getAllByRole('textbox').map((f) => (f as HTMLInputElement).labels?.[0].textContent)
+    expect(fields()).toEqual(['Email', 'What should we call you?'])
+    const email = screen.getByLabelText('Email')
+    await user.click(within(screen.getByRole('group', { name: 'Account' })).getByRole('button', { name: 'Sign in' }))
+    expect(screen.getByLabelText('Email')).toBe(email)
   })
 
   it('asks for an emailed code when signing in on a new device', async () => {
